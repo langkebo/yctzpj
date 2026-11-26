@@ -263,7 +263,7 @@ func loginGuard(w http.ResponseWriter, r *http.Request, action string) bool {
 	return true
 }
 
-// signJWT issues a 7-day HS256 token for user POJUN. jti（审计 B1）是会话标识：
+// signJWT issues a 7-day HS256 token for user YCTZPJ. jti（审计 B1）是会话标识：
 // 「吊销当前会话」按它精确失效，不牵连其他设备的登录。
 func signJWT(key []byte) (string, error) {
 	buf := make([]byte, 16)
@@ -271,7 +271,7 @@ func signJWT(key []byte) (string, error) {
 		return "", fmt.Errorf("generate jti: %w", err)
 	}
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.RegisteredClaims{
-		Subject:   "POJUN",
+		Subject:   "YCTZPJ",
 		ID:        hex.EncodeToString(buf),
 		ExpiresAt: jwt.NewNumericDate(time.Now().Add(jwtTTL)),
 		IssuedAt:  jwt.NewNumericDate(time.Now()),
@@ -318,14 +318,14 @@ func queryTokenAllowed(r *http.Request) bool {
 }
 
 // extractToken reads the JWT from Authorization: Bearer header, or the
-// pojun_token cookie. ?token= query is only honored on the SSE stream endpoints
+// yctzpj_token cookie. ?token= query is only honored on the SSE stream endpoints
 // (queryTokenAllowed) — elsewhere the token would leak into access logs and
 // Referer headers without giving up anything the cookie doesn't already do.
 func extractToken(r *http.Request) string {
 	if h := r.Header.Get("Authorization"); strings.HasPrefix(h, "Bearer ") {
 		return strings.TrimPrefix(h, "Bearer ")
 	}
-	if c, err := r.Cookie("pojun_token"); err == nil && c.Value != "" {
+	if c, err := r.Cookie("yctzpj_token"); err == nil && c.Value != "" {
 		return c.Value
 	}
 	if queryTokenAllowed(r) {
@@ -558,7 +558,7 @@ func (s *Server) authLogin(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 400, "请求格式错误")
 		return
 	}
-	if req.Username != "POJUN" && req.Username != "ARTEX" { // v0.4.19 改名：兼容旧用户名
+	if req.Username != "YCTZPJ" && req.Username != "ARTEX" { // v0.4.19 改名：兼容旧用户名
 		writeErr(w, 401, "用户名或密码错误")
 		return
 	}

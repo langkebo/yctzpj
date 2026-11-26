@@ -70,9 +70,9 @@ func TestCompareRuns(t *testing.T) {
 }
 
 func TestScoreTask(t *testing.T) {
-	dsn := os.Getenv("POJUN_PG_DSN")
+	dsn := os.Getenv("YCTZPJ_PG_DSN")
 	if dsn == "" {
-		t.Skip("POJUN_PG_DSN not set")
+		t.Skip("YCTZPJ_PG_DSN not set")
 	}
 	d, err := db.Open(dsn)
 	if err != nil {
@@ -168,9 +168,9 @@ func TestBuiltinScenarios(t *testing.T) {
 // 暂停/运行中的任务可能闲置几十天；耗时不能直接和 max_minutes 比较，否则
 // 一次中间快照会被误判为“超时”。
 func TestScoreNonTerminalDurationNotComparable(t *testing.T) {
-	dsn := os.Getenv("POJUN_PG_DSN")
+	dsn := os.Getenv("YCTZPJ_PG_DSN")
 	if dsn == "" {
-		t.Skip("POJUN_PG_DSN not set")
+		t.Skip("YCTZPJ_PG_DSN not set")
 	}
 	d, err := db.Open(dsn)
 	if err != nil {

@@ -1,5 +1,5 @@
 // Package agent wires real LLM-driven planner and work agents (on top of the
-// agent-core SDK) to the dual SQLite graph. See docs/POJUN-架构设计.md
+// agent-core SDK) to the dual SQLite graph. See docs/YCTZPJ-架构设计.md
 // §4.3 (planner) and §4.4 (work agent).
 //
 // Provider configuration is read from the environment so the system runs with
@@ -164,13 +164,13 @@ func compactionConfig(windowTokens int) *compaction.Config {
 
 // FromEnv resolves the LLM provider config:
 //
-//	POJUN_LLM_PROVIDER = anthropic|openai (default: inferred from keys)
-//	POJUN_LLM_MODEL    = model id        (default: per provider)
-//	POJUN_LLM_BASE_URL = endpoint        (optional)
-//	POJUN_LLM_PROXY    = proxy URL        (optional; http/https/socks5)
+//	YCTZPJ_LLM_PROVIDER = anthropic|openai (default: inferred from keys)
+//	YCTZPJ_LLM_MODEL    = model id        (default: per provider)
+//	YCTZPJ_LLM_BASE_URL = endpoint        (optional)
+//	YCTZPJ_LLM_PROXY    = proxy URL        (optional; http/https/socks5)
 //	ANTHROPIC_API_KEY / OPENAI_API_KEY         = credentials
 func FromEnv() (Config, bool) {
-	prov := os.Getenv("POJUN_LLM_PROVIDER")
+	prov := os.Getenv("YCTZPJ_LLM_PROVIDER")
 	anthKey := os.Getenv("ANTHROPIC_API_KEY")
 	oaiKey := os.Getenv("OPENAI_API_KEY")
 
@@ -186,11 +186,11 @@ func FromEnv() (Config, bool) {
 	}
 
 	c := Config{
-		BaseURL: os.Getenv("POJUN_LLM_BASE_URL"),
-		Model:   os.Getenv("POJUN_LLM_MODEL"),
-		Proxy:   strings.TrimSpace(os.Getenv("POJUN_LLM_PROXY")),
-		// 默认流式;POJUN_LLM_STREAM=false/0/off 显式关闭走非流式。
-		Stream: !isFalsy(os.Getenv("POJUN_LLM_STREAM")),
+		BaseURL: os.Getenv("YCTZPJ_LLM_BASE_URL"),
+		Model:   os.Getenv("YCTZPJ_LLM_MODEL"),
+		Proxy:   strings.TrimSpace(os.Getenv("YCTZPJ_LLM_PROXY")),
+		// 默认流式;YCTZPJ_LLM_STREAM=false/0/off 显式关闭走非流式。
+		Stream: !isFalsy(os.Getenv("YCTZPJ_LLM_STREAM")),
 	}
 	switch prov {
 	case "openai":

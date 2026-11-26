@@ -1,5 +1,5 @@
 @echo off
-rem Pojun - Windows launcher (Docker Desktop / WSL2 backend)
+rem yctzpj - Windows launcher (Docker Desktop / WSL2 backend)
 rem
 rem Usage (double-click or command line):
 rem   start.bat            start containers and open the console
@@ -32,21 +32,21 @@ if errorlevel 1 exit /b 1
 call :ensure_env
 if errorlevel 1 exit /b 1
 
-echo [Pojun] Starting containers (first run may pull the image)...
+echo [yctzpj] Starting containers (first run may pull the image)...
 %COMPOSE% up -d
 if errorlevel 1 goto :compose_failed
 
 call :wait_health
 if errorlevel 1 (
-	echo [Pojun] Health check timed out. Check logs with:
+	echo [yctzpj] Health check timed out. Check logs with:
 	echo   start.bat logs
 	pause
 	exit /b 1
 )
 
-echo [Pojun] Console: %URL%
+echo [yctzpj] Console: %URL%
 start "" "%URL%"
-echo [Pojun] Started. "start.bat logs" follows logs; "start.bat stop" stops containers.
+echo [yctzpj] Started. "start.bat logs" follows logs; "start.bat stop" stops containers.
 pause
 exit /b 0
 
@@ -55,7 +55,7 @@ call :ensure_docker
 if errorlevel 1 exit /b 1
 %COMPOSE% down
 if errorlevel 1 goto :compose_failed
-echo [Pojun] Stopped.
+echo [yctzpj] Stopped.
 pause
 exit /b 0
 
@@ -81,7 +81,7 @@ if errorlevel 1 goto :compose_failed
 goto :start
 
 :compose_failed
-echo [Pojun] Docker Compose command failed. See the output above.
+echo [yctzpj] Docker Compose command failed. See the output above.
 pause
 exit /b 1
 
@@ -105,20 +105,20 @@ rem ---------------------------------------------------------------------------
 :ensure_docker
 where docker >nul 2>&1
 if errorlevel 1 (
-	echo [Pojun] Docker CLI not found. Install Docker Desktop:
+	echo [yctzpj] Docker CLI not found. Install Docker Desktop:
 	echo   https://www.docker.com/products/docker-desktop/
 	exit /b 1
 )
 docker info >nul 2>&1
 if not errorlevel 1 exit /b 0
 
-echo [Pojun] Docker Desktop is not running; trying to start it...
+echo [yctzpj] Docker Desktop is not running; trying to start it...
 if exist "%ProgramFiles%\Docker\Docker\Docker Desktop.exe" (
 	start "" "%ProgramFiles%\Docker\Docker\Docker Desktop.exe"
 ) else if exist "%ProgramFiles(x86)%\Docker\Docker\Docker Desktop.exe" (
 	start "" "%ProgramFiles(x86)%\Docker\Docker\Docker Desktop.exe"
 ) else (
-	echo [Pojun] Docker Desktop executable not found. Start Docker Desktop manually.
+	echo [yctzpj] Docker Desktop executable not found. Start Docker Desktop manually.
 	exit /b 1
 )
 for /l %%i in (1,1,60) do (
@@ -126,8 +126,8 @@ for /l %%i in (1,1,60) do (
 	if not errorlevel 1 exit /b 0
 	ping -n 3 127.0.0.1 >nul
 )
-echo [Pojun] Docker Desktop did not become ready in time.
-echo [Pojun] Start it manually, then re-run this script.
+echo [yctzpj] Docker Desktop did not become ready in time.
+echo [yctzpj] Start it manually, then re-run this script.
 exit /b 1
 
 rem ---------------------------------------------------------------------------
@@ -137,21 +137,21 @@ rem ---------------------------------------------------------------------------
 :ensure_env
 if exist ".env" exit /b 0
 if not exist ".env.example" (
-	echo [Pojun] .env.example not found. Are you in the repository root?
+	echo [yctzpj] .env.example not found. Are you in the repository root?
 	exit /b 1
 )
 copy /y ".env.example" ".env" >nul
 if errorlevel 1 (
-	echo [Pojun] Failed to create .env.
+	echo [yctzpj] Failed to create .env.
 	exit /b 1
 )
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$p=(Resolve-Path '.env').Path; $s=Get-Content -Raw -LiteralPath $p; $pw=([guid]::NewGuid().ToString('N')+[guid]::NewGuid().ToString('N')).Substring(0,32); $s=$s -replace 'POSTGRES_PASSWORD=change-me-please',('POSTGRES_PASSWORD='+$pw); [IO.File]::WriteAllText($p,$s,(New-Object Text.UTF8Encoding($false)))"
 if errorlevel 1 (
-	echo [Pojun] Failed to generate .env. Edit .env and set POSTGRES_PASSWORD manually.
+	echo [yctzpj] Failed to generate .env. Edit .env and set POSTGRES_PASSWORD manually.
 	exit /b 1
 )
-echo [Pojun] Created .env with a generated database password.
-echo [Pojun] Edit .env if you want to set LLM keys or change ports.
+echo [yctzpj] Created .env with a generated database password.
+echo [yctzpj] Edit .env if you want to set LLM keys or change ports.
 exit /b 0
 
 rem ---------------------------------------------------------------------------

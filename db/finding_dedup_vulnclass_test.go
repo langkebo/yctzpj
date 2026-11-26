@@ -11,7 +11,7 @@ import (
 func TestRecordFindingSameAssetDifferentVulnClassCreatesSeparateRows(t *testing.T) {
 	dsn, _, err := DSN()
 	if err != nil || dsn == "" {
-		t.Skip("requires POJUN_PG_DSN")
+		t.Skip("requires YCTZPJ_PG_DSN")
 	}
 	d, err := Open(dsn)
 	if err != nil {
@@ -84,7 +84,7 @@ VALUES ('service','api.dedup-vc.test','dedup-vc.test') RETURNING id`).Scan(&asse
 func TestRecordFindingSameEndpointDifferentVulnClassDoesNotMerge(t *testing.T) {
 	dsn, _, err := DSN()
 	if err != nil || dsn == "" {
-		t.Skip("requires POJUN_PG_DSN")
+		t.Skip("requires YCTZPJ_PG_DSN")
 	}
 	d, err := Open(dsn)
 	if err != nil {
@@ -142,7 +142,7 @@ VALUES ('service','api.dedup-ep.test','dedup-ep.test') RETURNING id`).Scan(&asse
 func TestRecordFindingExplicitRootCauseKeyMergesAcrossEndpoints(t *testing.T) {
 	dsn, _, err := DSN()
 	if err != nil || dsn == "" {
-		t.Skip("requires POJUN_PG_DSN")
+		t.Skip("requires YCTZPJ_PG_DSN")
 	}
 	d, err := Open(dsn)
 	if err != nil {
@@ -201,7 +201,7 @@ VALUES ('service','api.dedup-rc.test','dedup-rc.test') RETURNING id`).Scan(&asse
 func TestRecordFindingCrossTaskSameEndpointDoesNotMerge(t *testing.T) {
 	dsn, _, err := DSN()
 	if err != nil || dsn == "" {
-		t.Skip("requires POJUN_PG_DSN")
+		t.Skip("requires YCTZPJ_PG_DSN")
 	}
 	d, err := Open(dsn)
 	if err != nil {

@@ -1200,7 +1200,7 @@ func (m *Manager) maintenanceProxy() string {
 	}
 	// 环境变量兜底：Docker 形态没有 config.json，install.sh 只能通过 compose
 	// 传进来；这里让它与数据库 setting 同等生效（数据库优先，可被页面改写）。
-	if v := strings.TrimSpace(os.Getenv("POJUN_INSTALL_PROXY")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("YCTZPJ_INSTALL_PROXY")); v != "" {
 		return v
 	}
 	if p := m.GlobalProxy(); p != "" {

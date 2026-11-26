@@ -72,9 +72,9 @@ func TestNormalizeKindPrivilege(t *testing.T) {
 
 // taskID=0 的 ToolSet 只能读全局条目；taskID<0 才是管理端全量。
 func TestGetTaskIsolation(t *testing.T) {
-	dsn := os.Getenv("POJUN_PG_DSN")
+	dsn := os.Getenv("YCTZPJ_PG_DSN")
 	if dsn == "" {
-		t.Skip("POJUN_PG_DSN 未设置")
+		t.Skip("YCTZPJ_PG_DSN 未设置")
 	}
 	pg, err := db.Open(dsn)
 	if err != nil {
@@ -107,9 +107,9 @@ func TestGetTaskIsolation(t *testing.T) {
 
 // ListByHost 要能按域名/IP 命中资产上登记的凭据，并保持任务隔离。
 func TestListByHost(t *testing.T) {
-	dsn := os.Getenv("POJUN_PG_DSN")
+	dsn := os.Getenv("YCTZPJ_PG_DSN")
 	if dsn == "" {
-		t.Skip("POJUN_PG_DSN 未设置")
+		t.Skip("YCTZPJ_PG_DSN 未设置")
 	}
 	pg, err := db.Open(dsn)
 	if err != nil {

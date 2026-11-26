@@ -114,7 +114,7 @@ func WorkerSessionID(explorationID, intentID int64) string {
 	return fmt.Sprintf("exp%d-worker-i%d", explorationID, intentID)
 }
 
-const workerChatMarkerPrefix = "<!-- POJUN_WORKER_CHAT:"
+const workerChatMarkerPrefix = "<!-- YCTZPJ_WORKER_CHAT:"
 
 func workerChatMarker(requestID string) string {
 	return workerChatMarkerPrefix + requestID + " -->"
@@ -584,7 +584,7 @@ func firstCancel(cs []func(error)) func(error) {
 }
 
 func (w *Worker) execute(ctx context.Context, name string, taskID int64, as *db.AssetStore, ts *db.ExplorationStore, intent *db.Node, hooks harness.HookRunner, emit func(db.Activity), enr EnrichTrigger, notifyFinding func(int64, string), requestID, message string, workCancel func(error)) (harness.TerminalReason, WriteCounts, error) {
-	ctx, span := telemetry.Start(ctx, "pojun.worker",
+	ctx, span := telemetry.Start(ctx, "yctzpj.worker",
 		attribute.Int64("task.id", taskID),
 		attribute.Int64("intent.id", intent.ID),
 		attribute.String("gen_ai.request.model", w.model),

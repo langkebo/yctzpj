@@ -13,21 +13,21 @@
 # 1) 启动靶场（以 DVWA 为例）
 docker run --rm -it -p 80:80 vulnerables/web-dvwa
 
-# 2) 在破军里创建任务：目标填 http://127.0.0.1，目标描述写清要拿到的证据
+# 2) 在yctzpj里创建任务：目标填 http://127.0.0.1，目标描述写清要拿到的证据
 #    等任务跑完/暂停后，记下 task id（例如 18）
 
 # 3) 校验场景库
-pojun-maint bench validate
+yctzpj-maint bench validate
 
 # 4) 给这次运行打分
-pojun-maint bench score \
-  --config /opt/pojun/config.json \
+yctzpj-maint bench score \
+  --config /opt/yctzpj/config.json \
   --scenario dvwa-sqli-xss \
   --task 18 \
   --out /tmp/run-18.json
 
 # 5) 改代码/换模型后重跑同一场景，再对比
-pojun-maint bench compare --a /tmp/run-18.json --b /tmp/run-42.json \
+yctzpj-maint bench compare --a /tmp/run-18.json --b /tmp/run-42.json \
   --out /tmp/diff.json --markdown /tmp/diff.md
 ```
 

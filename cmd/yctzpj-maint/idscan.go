@@ -15,12 +15,12 @@ import (
 )
 
 // runIDScan implements the offline identity scanner (issue #40). It is
-// deliberately dispatched before the shared pojun-maint FlagSet: the scanner
+// deliberately dispatched before the shared yctzpj-maint FlagSet: the scanner
 // needs no PostgreSQL, and the shared FlagSet would reject its own flags with
 // exit 2 before any work began.
 func runIDScan(args []string) {
 	fs := flag.NewFlagSet("idscan", flag.ExitOnError)
-	cfgPath := fs.String("config", "/opt/pojun/config.json", "config.json 路径（仅用于推导默认 data 目录）")
+	cfgPath := fs.String("config", "/opt/yctzpj/config.json", "config.json 路径（仅用于推导默认 data 目录）")
 	dataDir := fs.String("data", "", "数据目录（默认取 config 目录下的 data）")
 	dbPath := fs.String("db", "", "直接指定 index.sqlite（优先于 --data）")
 	wordlist := fs.String("wordlist", "", "词表 JSON（默认内置；同 id 覆盖，新 id 追加）")

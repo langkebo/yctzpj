@@ -14,7 +14,7 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-// TestRunIDScanCLIWritesReport exercises the pojun-maint entry point end to end
+// TestRunIDScanCLIWritesReport exercises the yctzpj-maint entry point end to end
 // against a hand-built traffic index: no PostgreSQL, no proxy, no network.
 func TestRunIDScanCLIWritesReport(t *testing.T) {
 	dir := t.TempDir()
@@ -41,7 +41,7 @@ CREATE TABLE exchange_bodies (
 	}
 	if _, err := db.Exec(`INSERT INTO exchange_bodies(id,req_head,req_body,req_blob,resp_head,resp_body,resp_blob)
 		VALUES('e1','GET / HTTP/1.1' || char(10) || 'Host: cli.example.com' || char(10),NULL,NULL,
-		       'HTTP 200' || char(10) || 'Content-Type: text/plain' || char(10),'pojun',NULL)`); err != nil {
+		       'HTTP 200' || char(10) || 'Content-Type: text/plain' || char(10),'yctzpj',NULL)`); err != nil {
 		t.Fatal(err)
 	}
 	if err := db.Close(); err != nil {
@@ -79,7 +79,7 @@ func TestRunIDScanReadsBlobViaDataDir(t *testing.T) {
 	if err := os.MkdirAll(idxDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	body := append([]byte(strings.Repeat("x", 100*1024)), []byte(" pojun ")...)
+	body := append([]byte(strings.Repeat("x", 100*1024)), []byte(" yctzpj ")...)
 	sum := sha256.Sum256(body)
 	hash := hex.EncodeToString(sum[:])
 	blobDir := filepath.Join(dataDir, "traffic", "_blobs", "sha256", hash[:2])

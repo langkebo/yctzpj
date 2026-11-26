@@ -1,4 +1,4 @@
-// Package telemetry is the smallest useful OpenTelemetry wiring for Pojun.
+// Package telemetry is the smallest useful OpenTelemetry wiring for yctzpj.
 //
 // Default is a pure no-op: without OTEL_TRACES_EXPORTER=otlp (and an endpoint)
 // the global tracer provider stays the OTel no-op provider, so existing
@@ -48,8 +48,8 @@ func Init(ctx context.Context) {
 			return
 		}
 		res, _ := resource.New(ctx, resource.WithAttributes(
-			attribute.String("service.name", "pojun"),
-			attribute.String("service.version", os.Getenv("POJUN_VERSION")),
+			attribute.String("service.name", "yctzpj"),
+			attribute.String("service.version", os.Getenv("YCTZPJ_VERSION")),
 		))
 		tp := sdktrace.NewTracerProvider(
 			sdktrace.WithBatcher(exp),

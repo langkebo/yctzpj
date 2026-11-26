@@ -207,7 +207,7 @@ FROM task_artifacts WHERE id=$1`, id).
 }
 
 // 证据附件默认限额（v0.4.90 起 #45/#50：可在系统设置用 settings 键覆盖，
-// server 与 pojun-maint 共用同一来源，避免两处常量漂移）。
+// server 与 yctzpj-maint 共用同一来源，避免两处常量漂移）。
 const (
 	ArtifactMaxFileBytesDefault = int64(20 << 20)  // 单文件 20MB
 	ArtifactMaxTaskCountDefault = 300              // 每任务件数

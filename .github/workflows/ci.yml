@@ -16,18 +16,18 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_USER: pojun
-          POSTGRES_PASSWORD: pojuntest
-          POSTGRES_DB: pojun_test
+          POSTGRES_USER: yctzpj
+          POSTGRES_PASSWORD: yctzpjtest
+          POSTGRES_DB: yctzpj_test
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U pojun"
+          --health-cmd "pg_isready -U yctzpj"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
     env:
-      POJUN_PG_DSN: postgres://pojun:pojuntest@localhost:5432/pojun_test?sslmode=disable
+      YCTZPJ_PG_DSN: postgres://yctzpj:yctzpjtest@localhost:5432/yctzpj_test?sslmode=disable
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-go@v6
@@ -96,7 +96,7 @@ jobs:
           test -f out/icon.svg
           test -f out/favicon.ico
           # 未鉴权 HTML 不得出现产品名（JS chunk 里的登录契约字面量是已知残余）
-          ! grep -rIl -e POJUN -e 破军 out --include='*.html' --exclude-dir=_next
+          ! grep -rIl -e YCTZPJ -e yctzpj out --include='*.html' --exclude-dir=_next
           ! grep -rIl '/logo.png' out
           test "$(stat -c%s out/icon.svg)" -lt 4096
           test "$(stat -c%s out/favicon.ico)" -lt 20000
@@ -121,14 +121,14 @@ jobs:
         run: |
           set -euo pipefail
           cfg="$(docker compose -f docker-compose.yml config --format json)"
-          echo "$cfg" | jq -e '.services.pojun.ports[] | select(.target == 8787)
+          echo "$cfg" | jq -e '.services.yctzpj.ports[] | select(.target == 8787)
             | (.host_ip | if type == "array" then . == ["127.0.0.1"] else . == "127.0.0.1" end)'
-          echo "$cfg" | jq -e '.services.pojun.ports[] | select(.target == 8788)
+          echo "$cfg" | jq -e '.services.yctzpj.ports[] | select(.target == 8788)
             | (.host_ip | if type == "array" then . == ["127.0.0.1"] else . == "127.0.0.1" end)'
-          cfg_open="$(POJUN_BIND_IP=0.0.0.0 docker compose -f docker-compose.yml config --format json)"
-          echo "$cfg_open" | jq -e '.services.pojun.ports[] | select(.target == 8787)
+          cfg_open="$(YCTZPJ_BIND_IP=0.0.0.0 docker compose -f docker-compose.yml config --format json)"
+          echo "$cfg_open" | jq -e '.services.yctzpj.ports[] | select(.target == 8787)
             | (.host_ip | if type == "array" then . == ["0.0.0.0"] else . == "0.0.0.0" end)'
-          echo "$cfg_open" | jq -e '.services.pojun.ports[] | select(.target == 8788)
+          echo "$cfg_open" | jq -e '.services.yctzpj.ports[] | select(.target == 8788)
             | (.host_ip | if type == "array" then . == ["127.0.0.1"] else . == "127.0.0.1" end)'
       # ports 是列表追加合并：override 若重复声明 8787/8788 会叠加映射，
       # 历史上最容易踩的就是重复绑定。合并后仍必须是回环。
@@ -140,8 +140,8 @@ jobs:
           for ov in docker-compose.windows.yml docker-compose.macos.yml; do
             echo "== $ov =="
             cfg="$(docker compose -f docker-compose.yml -f "$ov" config --format json)"
-            echo "$cfg" | jq -e '.services.pojun.ports[] | select(.target == 8787)
+            echo "$cfg" | jq -e '.services.yctzpj.ports[] | select(.target == 8787)
               | (.host_ip | if type == "array" then (. == ["127.0.0.1"]) else . == "127.0.0.1" end)'
-            echo "$cfg" | jq -e '.services.pojun.ports[] | select(.target == 8788)
+            echo "$cfg" | jq -e '.services.yctzpj.ports[] | select(.target == 8788)
               | (.host_ip | if type == "array" then (. == ["127.0.0.1"]) else . == "127.0.0.1" end)'
           done

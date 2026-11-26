@@ -52,7 +52,7 @@ func aptSourceArgs(aptDir, preset string) (args []string, cleanup func(), err er
 	if preset == "tuna" {
 		host = "mirrors.tuna.tsinghua.edu.cn"
 	}
-	dir, err := os.MkdirTemp("", "pojun-apt-sources-")
+	dir, err := os.MkdirTemp("", "yctzpj-apt-sources-")
 	if err != nil {
 		return nil, nil, err
 	}

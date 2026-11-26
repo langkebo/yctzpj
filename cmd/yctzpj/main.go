@@ -1,9 +1,10 @@
-// Command pojun runs the POJUN backend: the dual SQLite graph stores,
+// Command yctzpj runs the YCTZPJ backend: the dual SQLite graph stores,
 // the event-driven exploration engine, and the JSON HTTP API consumed by the
 // shadcn/ui frontend.
 package main
 
 import (
+	"strings"
 	"context"
 	"flag"
 	"fmt"
@@ -85,6 +86,7 @@ func printBanner(addr string) {
 // whether to relaunch us (see selfupdate.ExitRestart) — so the body has to live
 // in a function that can *return* rather than os.Exit past its own defers.
 func main() {
+	migrateLegacyEnv()
 	os.Exit(run())
 }
 
@@ -129,7 +131,7 @@ func run() int {
 	if _, e := os.Stat(cfgPath); e == nil {
 		log.Printf("[config] 配置文件: %s", cfgPath)
 	} else {
-		log.Printf("[config] 配置文件: %s (不存在 — 将仅尝试环境变量 POJUN_PG_DSN)", cfgPath)
+		log.Printf("[config] 配置文件: %s (不存在 — 将仅尝试环境变量 YCTZPJ_PG_DSN)", cfgPath)
 	}
 
 	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -165,7 +167,7 @@ func run() int {
 	}
 
 	go func() {
-		log.Printf("POJUN %s backend listening on %s (data=%s, workers=%d)", version, *addr, *dataDir, mgr.Workers())
+		log.Printf("YCTZPJ %s backend listening on %s (data=%s, workers=%d)", version, *addr, *dataDir, mgr.Workers())
 		if err := httpSrv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("serve: %v", err)
 		}
@@ -203,4 +205,26 @@ func shutdownContext(signalCtx context.Context) (context.Context, context.Cancel
 		}
 	}()
 	return ctx, shutdown
+}
+
+// migrateLegacyEnv 把旧环境变量名（POJUN_*）迁移到新名（YCTZPJ_*）。
+//
+// 项目从 pojun 改名为 yctzpj 后，现网 systemd / compose / 部署脚本里仍写着 POJUN_*。
+// 硬切会让升级后的进程读不到 DSN、绑定地址、密钥，直接起不来。这里只做单向前缀
+// 复制：新名已设置则以新名为准，旧名仅作回退，不覆盖显式配置。
+func migrateLegacyEnv() {
+	for _, kv := range os.Environ() {
+		if !strings.HasPrefix(kv, "POJUN_") {
+			continue
+		}
+		i := strings.IndexByte(kv, '=')
+		if i < 0 {
+			continue
+		}
+		neu := "YCTZPJ_" + kv[len("POJUN_"):i]
+		if _, ok := os.LookupEnv(neu); ok {
+			continue
+		}
+		_ = os.Setenv(neu, kv[i+1:])
+	}
 }

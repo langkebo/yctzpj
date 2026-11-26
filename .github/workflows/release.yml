@@ -60,18 +60,18 @@ jobs:
           go mod download
       - name: Build and package with build.sh
         env:
-          POJUN_TARGET_OS: ${{ matrix.goos }}
-          POJUN_TARGET_ARCH: ${{ matrix.goarch }}
-          POJUN_BUILD_VERSION: ${{ github.ref_name }}
-          POJUN_SKIP_FRONTEND: "1"
-          POJUN_SKIP_NPM_CI: "1"
+          YCTZPJ_TARGET_OS: ${{ matrix.goos }}
+          YCTZPJ_TARGET_ARCH: ${{ matrix.goarch }}
+          YCTZPJ_BUILD_VERSION: ${{ github.ref_name }}
+          YCTZPJ_SKIP_FRONTEND: "1"
+          YCTZPJ_SKIP_NPM_CI: "1"
           # UPX 自解压 ELF 在部分 Linux 内核、虚拟化和安全策略下会崩溃。
           # Release 使用 Go linker 裁剪和 zip 压缩，优先保证可移植性。
-          POJUN_COMPRESS: "0"
-          POJUN_PACKAGE: "1"
-          POJUN_PACKAGE_DIR: dist
+          YCTZPJ_COMPRESS: "0"
+          YCTZPJ_PACKAGE: "1"
+          YCTZPJ_PACKAGE_DIR: dist
         run: |
-          ./build.sh --target "${POJUN_TARGET_OS}/${POJUN_TARGET_ARCH}"
+          ./build.sh --target "${YCTZPJ_TARGET_OS}/${YCTZPJ_TARGET_ARCH}"
       # 小程序解包工具：官方只发 darwin/windows，Linux 版由本 workflow 交叉编译，
       # 作为 Release 资产供 install.sh / hosttools 下载（MIT，随包附 LICENSE）。
       - name: Build KillWxapkg (linux only)
@@ -85,13 +85,13 @@ jobs:
           cp LICENSE "${{ github.workspace }}/dist/KillWxapkg-LICENSE"
       - name: Smoke test Linux amd64 binary
         if: matrix.goos == 'linux' && matrix.goarch == 'amd64'
-        run: dist/pojun-linux-amd64/pojun -h
+        run: dist/yctzpj-linux-amd64/yctzpj -h
       # darwin 产物在 ubuntu runner 上无法执行，验证 Mach-O 格式与内嵌前端存在
       - name: Verify darwin binary format
         if: startsWith(matrix.goos, 'darwin')
         run: |
-          file "dist/pojun-${{ matrix.goos }}-${{ matrix.goarch }}/pojun"
-          file "dist/pojun-${{ matrix.goos }}-${{ matrix.goarch }}/pojun" | grep -q "Mach-O"
+          file "dist/yctzpj-${{ matrix.goos }}-${{ matrix.goarch }}/yctzpj"
+          file "dist/yctzpj-${{ matrix.goos }}-${{ matrix.goarch }}/yctzpj" | grep -q "Mach-O"
       - uses: actions/upload-artifact@v4
         with:
           name: pkg-${{ matrix.goos }}-${{ matrix.goarch }}
@@ -109,8 +109,8 @@ jobs:
         with:
           name: bin-linux-${{ matrix.goarch }}
           path: |
-            dist/pojun-linux-${{ matrix.goarch }}/pojun
-            dist/pojun-linux-${{ matrix.goarch }}/pojun-hostd
+            dist/yctzpj-linux-${{ matrix.goarch }}/yctzpj
+            dist/yctzpj-linux-${{ matrix.goarch }}/yctzpj-hostd
 
   # ③ 汇总所有 zip → 创建 GitHub Release
   release:
@@ -124,7 +124,7 @@ jobs:
           pattern: pkg-*
           merge-multiple: true
           path: dist
-      # Linux 单二进制（pojun/hostd/killwxapkg）也在 Release 资产里，供 install.sh 直接下载。
+      # Linux 单二进制（yctzpj/hostd/killwxapkg）也在 Release 资产里，供 install.sh 直接下载。
       - uses: actions/download-artifact@v4
         with:
           pattern: wxapkg-tool-linux-*
@@ -148,12 +148,12 @@ jobs:
             echo "**Linux / macOS**（amd64 + arm64，一条命令全自动安装）："
             echo ""
             echo '```bash'
-            echo 'curl -fsSL https://github.com/chu0119/Pojun/releases/latest/download/install.sh | sudo bash'
+            echo 'curl -fsSL https://github.com/langkebo/yctzpj/releases/latest/download/install.sh | sudo bash'
             echo '```'
             echo ""
             echo "**Windows**：使用 Docker Desktop（WSL2 后端），见 README「快速开始」。"
             echo "**升级**：已有部署走页面「一键更新」，或用本页对应平台的 zip + SHA256SUMS 原地换装。"
-            echo "**镜像**：\`ghcr.io/chu0119/pojun:$GITHUB_REF_NAME\`（amd64/arm64；Docker 形态工具链随镜像内置）。"
+            echo "**镜像**：\`ghcr.io/langkebo/yctzpj:$GITHUB_REF_NAME\`（amd64/arm64；Docker 形态工具链随镜像内置）。"
             echo ""
             echo "详细安装/配置/预设说明见 README 与 docs/部署手册.md。"
             echo ""
@@ -176,7 +176,7 @@ jobs:
             echo ""
             echo "---"
             echo ""
-            echo "完整逐版本历史见 [CHANGELOG.md](https://github.com/chu0119/Pojun/blob/main/CHANGELOG.md)。"
+            echo "完整逐版本历史见 [CHANGELOG.md](https://github.com/langkebo/yctzpj/blob/main/CHANGELOG.md)。"
           } > /tmp/release-notes.md
           head -30 /tmp/release-notes.md
       - uses: softprops/action-gh-release@v2
@@ -191,9 +191,9 @@ jobs:
 
   # ④ 多架构镜像（复用 binaries 编好的 Linux 二进制，镜像里只装工具 + 放二进制；
   #    arm64 仅需模拟 apt 层，构建快很多）。
-  #    始终发布到 GHCR（ghcr.io/chu0119/pojun）——用 Actions 内置 GITHUB_TOKEN，
+  #    始终发布到 GHCR（ghcr.io/langkebo/yctzpj）——用 Actions 内置 GITHUB_TOKEN，
   #    无需配置任何 secrets；若另外配置了 DOCKERHUB_USERNAME / DOCKERHUB_TOKEN
-  #    secrets，则同时推送到 <DockerHub用户名>/pojun，方便习惯 Docker Hub 的用户。
+  #    secrets，则同时推送到 <DockerHub用户名>/yctzpj，方便习惯 Docker Hub 的用户。
   docker-cred-check:
     runs-on: ubuntu-latest
     outputs:
@@ -244,9 +244,9 @@ jobs:
           DOCKERHUB_OK: ${{ needs.docker-cred-check.outputs.ok }}
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
         run: |
-          imgs="ghcr.io/chu0119/pojun"
+          imgs="ghcr.io/langkebo/yctzpj"
           if [ "$DOCKERHUB_OK" = "true" ] && [ -n "$DOCKERHUB_USERNAME" ]; then
-            imgs="$imgs,${DOCKERHUB_USERNAME}/pojun"
+            imgs="$imgs,${DOCKERHUB_USERNAME}/yctzpj"
           fi
           echo "images=$imgs" >> "$GITHUB_OUTPUT"
       - uses: docker/metadata-action@v5

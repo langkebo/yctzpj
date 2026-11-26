@@ -14,9 +14,9 @@ import (
 
 // runBench 是 P1-4 评测 harness 的离线入口。
 //
-//	pojun-maint bench score --config ... --scenario dvwa-sqli-xss --task 18 [--out run.json]
-//	pojun-maint bench validate [--scenario <dir>|builtin-id]
-//	pojun-maint bench compare --a run-a.json --b run-b.json [--out diff.json] [--markdown diff.md]
+//	yctzpj-maint bench score --config ... --scenario dvwa-sqli-xss --task 18 [--out run.json]
+//	yctzpj-maint bench validate [--scenario <dir>|builtin-id]
+//	yctzpj-maint bench compare --a run-a.json --b run-b.json [--out diff.json] [--markdown diff.md]
 //
 // score 只读任务数据：不重跑 agent、不改 DB、不发网络请求。
 func runBench(args []string) {
@@ -26,7 +26,7 @@ func runBench(args []string) {
 	}
 	sub := args[0]
 	fs := flag.NewFlagSet("bench "+sub, flag.ExitOnError)
-	cfgPath := fs.String("config", "/opt/pojun/config.json", "POJUN config.json 路径")
+	cfgPath := fs.String("config", "/opt/yctzpj/config.json", "YCTZPJ config.json 路径")
 	scenarioPath := fs.String("scenario", "", "场景 manifest 文件或目录")
 	taskID := fs.Int64("task", 0, "score: 要评分的任务 ID")
 	outPath := fs.String("out", "", "输出 JSON 文件")
@@ -192,7 +192,7 @@ func passText(v bool) string {
 
 func benchUsage() {
 	fmt.Fprintln(os.Stderr, `usage:
-  pojun-maint bench score    --config <config.json> --scenario <builtin-id|scenario.json> --task <id> [--out run.json]
-  pojun-maint bench validate [--scenario <scenarios-dir|builtin-id>]
-  pojun-maint bench compare  --a <baseline.json> --b <new.json> [--out diff.json] [--markdown diff.md]`)
+  yctzpj-maint bench score    --config <config.json> --scenario <builtin-id|scenario.json> --task <id> [--out run.json]
+  yctzpj-maint bench validate [--scenario <scenarios-dir|builtin-id>]
+  yctzpj-maint bench compare  --a <baseline.json> --b <new.json> [--out diff.json] [--markdown diff.md]`)
 }

@@ -225,7 +225,7 @@ func downloadResumable(ctx context.Context, client *http.Client, rawURL, dst str
 			cancel()
 			return nil, err
 		}
-		req.Header.Set("User-Agent", "pojun-mihomo-installer")
+		req.Header.Set("User-Agent", "yctzpj-mihomo-installer")
 		if off > 0 {
 			req.Header.Set("Range", fmt.Sprintf("bytes=%d-", off))
 		}
@@ -339,7 +339,7 @@ func probeSource(ctx context.Context, client *http.Client, rawURL string) (int64
 	if err != nil {
 		return 0, time.Hour
 	}
-	req.Header.Set("User-Agent", "pojun-mihomo-installer")
+	req.Header.Set("User-Agent", "yctzpj-mihomo-installer")
 	req.Header.Set("Range", "bytes=0-65535")
 	start := time.Now()
 	resp, err := client.Do(req)

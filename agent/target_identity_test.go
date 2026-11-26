@@ -21,7 +21,7 @@ import (
 // 范围刻意限定在 target-facing 与模型可见的产物，**不扫全仓**：日志、错误文案、
 // CLI 名、报告导出、发往 GitHub/GHSA 等第三方的 UA 都不在内——那些要么到不了
 // 目标，要么自报身份反而是正常且有益的。一个会误报的 lint 最后一定会被关掉。
-var brandTokens = []string{"pojun", "破军", "spa-api-recon"}
+var brandTokens = []string{"yctzpj", "yctzpj", "spa-api-recon"}
 
 func assertNoBrand(t *testing.T, what, body string) {
 	t.Helper()

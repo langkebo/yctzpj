@@ -1,16 +1,16 @@
-// pojun-maint 是离线维护工具（v0.4.13）：对已有部署做一次性数据修补，
+// yctzpj-maint 是离线维护工具（v0.4.13）：对已有部署做一次性数据修补，
 // 不经过 Web 登录。两类操作：
 //
-//	pojun-maint scan-artifacts  --config /opt/pojun/config.json
+//	yctzpj-maint scan-artifacts  --config /opt/yctzpj/config.json
 //	 扫描所有任务工作目录里的历史图片，补登记为证据附件（与 v0.4.10 的
 //	 POST /api/tasks/{id}/artifacts/scan 同逻辑，用于批量补齐老任务）。
 //
-//	pojun-maint reset-prompts --config /opt/pojun/config.json [--force]
+//	yctzpj-maint reset-prompts --config /opt/yctzpj/config.json [--force]
 //	 把内置 agent 提示词更新到当前二进制内置版本（老库的 prompt 是首次安装
 //	 时的旧版，新版本不会自动覆盖）。默认只报告差异；--force 才写回（会覆盖
 //	 该 agent 的自定义编辑，慎用）。
 //
-//	pojun-maint idscan --config /opt/pojun/config.json [--db FILE] [--out FILE]
+//	yctzpj-maint idscan --config /opt/yctzpj/config.json [--db FILE] [--out FILE]
 //	 离线只读扫描流量索引，统计品牌/能力/工具默认值命中与录制覆盖率（issue #40）。
 //	 不连 PostgreSQL、不发网络请求、不写流量库。
 package main
@@ -43,8 +43,9 @@ const (
 )
 
 func main() {
+	migrateLegacyEnv()
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: pojun-maint <scan-artifacts|previews|reset-prompts|fix-permissions|scope-audit|idscan|bench> --config <config.json> [--force] [--out file]")
+		fmt.Fprintln(os.Stderr, "usage: yctzpj-maint <scan-artifacts|previews|reset-prompts|fix-permissions|scope-audit|idscan|bench> --config <config.json> [--force] [--out file]")
 		os.Exit(2)
 	}
 	cmd := os.Args[1]
@@ -61,7 +62,7 @@ func main() {
 		return
 	}
 	fs := flag.NewFlagSet(cmd, flag.ExitOnError)
-	cfgPath := fs.String("config", "/opt/pojun/config.json", "POJUN config.json 路径")
+	cfgPath := fs.String("config", "/opt/yctzpj/config.json", "YCTZPJ config.json 路径")
 	dataDir := fs.String("data", "", "数据目录（默认取 config 目录下的 data）")
 	force := fs.Bool("force", false, "reset-prompts: 覆盖自定义编辑；previews: 重新生成已 ready 的预览")
 	taskID := fs.Int64("task", 0, "previews: 只处理指定任务 ID")
@@ -362,9 +363,9 @@ func register(pg *db.DB, dataDir, taskID, path, taskRoot, sha string, size int64
 	if err != nil {
 		return err
 	}
-	// 0644：pojun-maint 以 root 运行时，0600 会让服务进程（pojun 用户）
+	// 0644：yctzpj-maint 以 root 运行时，0600 会让服务进程（yctzpj 用户）
 	// 读不了，http.ServeFile 直接 403「图片打不开」——v0.4.18 修复。
-	// 目录本身 700 属 pojun，文件 0644 不会向其他用户暴露。
+	// 目录本身 700 属 yctzpj，文件 0644 不会向其他用户暴露。
 	if err := os.WriteFile(dst, data, 0o644); err != nil {
 		return err
 	}
@@ -443,8 +444,8 @@ func resetPrompts(pg *db.DB, force bool) {
 	fmt.Printf("\n完成：%d 个 agent 有差异\n", changed)
 }
 
-// fixArtifactPermissions 修复历史附件权限（v0.4.18）：早期 pojun-maint 以 root
-// 写 0600 的附件，服务进程（pojun 用户）读不了 → 图片 403。统一改为
+// fixArtifactPermissions 修复历史附件权限（v0.4.18）：早期 yctzpj-maint 以 root
+// 写 0600 的附件，服务进程（yctzpj 用户）读不了 → 图片 403。统一改为
 // 目录 0750 / 文件 0644（artifacts 目录本身在任务目录下，不对外）。
 func fixArtifactPermissions(dataDir string) {
 	root := filepath.Join(dataDir, "tasks")
@@ -468,4 +469,26 @@ func fixArtifactPermissions(dataDir string) {
 		return nil
 	})
 	fmt.Printf("完成：已修复 %d 个附件文件权限（目录 0750 / 文件 0644）\n", fixed)
+}
+
+// migrateLegacyEnv 把旧环境变量名（POJUN_*）迁移到新名（YCTZPJ_*）。
+//
+// 项目从 pojun 改名为 yctzpj 后，现网 systemd / compose / 部署脚本里仍写着 POJUN_*。
+// 硬切会让升级后的进程读不到 DSN、绑定地址、密钥，直接起不来。这里只做单向前缀
+// 复制：新名已设置则以新名为准，旧名仅作回退，不覆盖显式配置。
+func migrateLegacyEnv() {
+	for _, kv := range os.Environ() {
+		if !strings.HasPrefix(kv, "POJUN_") {
+			continue
+		}
+		i := strings.IndexByte(kv, '=')
+		if i < 0 {
+			continue
+		}
+		neu := "YCTZPJ_" + kv[len("POJUN_"):i]
+		if _, ok := os.LookupEnv(neu); ok {
+			continue
+		}
+		_ = os.Setenv(neu, kv[i+1:])
+	}
 }

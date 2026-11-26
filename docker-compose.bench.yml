@@ -1,5 +1,5 @@
-# POJUN 腾讯 TSec Benchmark 测评镜像 —— 本地一键 build + run。
-# 与生产用的 docker-compose.yml(多服务:pojun+postgres)互不影响。
+# YCTZPJ 腾讯 TSec Benchmark 测评镜像 —— 本地一键 build + run。
+# 与生产用的 docker-compose.yml(多服务:yctzpj+postgres)互不影响。
 # 用法：
 #   cp bench/.env.example bench/.env   # 填 LLM_API_KEY / BENCHMARK_TOKEN 等
 #   docker compose -f docker-compose.bench.yml up --build      # 构建并前台运行(看日志)
@@ -10,12 +10,12 @@
 # 注意：build 依赖本地 bench/ 与 Dockerfile.bench（均在 .gitignore 中，不入库），干净检出无法直接构建。
 
 services:
-  pojun-bench:
+  yctzpj-bench:
     build:
       context: .
       dockerfile: Dockerfile.bench
-    image: pojun-bench:latest
-    container_name: pojun-bench
+    image: yctzpj-bench:latest
+    container_name: yctzpj-bench
     env_file:
       - bench/.env
     # 与物理机共享网络：容器直接用宿主网络栈，可直连宿主/VPN 上的靶机网络。
@@ -28,4 +28,4 @@ services:
     restart: "no"
 
 volumes:
-  pojun_bench_data:
+  yctzpj_bench_data:

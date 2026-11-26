@@ -17,7 +17,7 @@ import (
 
 func tempDir(t *testing.T) string {
 	t.Helper()
-	dir, err := os.MkdirTemp("", "pojun-test-")
+	dir, err := os.MkdirTemp("", "yctzpj-test-")
 	if err != nil {
 		t.Fatalf("create temp dir: %v", err)
 	}

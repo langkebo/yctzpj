@@ -481,7 +481,7 @@ func plannerSystemWith(goal, dataDir, workDir string, pp ProfilePrompt) string {
 // for time/heartbeat wakes). They are spelled out at the top of the prompt so the
 // planner looks first at the actual change (which intent, its output/finding).
 func (p *Planner) Plan(ctx context.Context, taskID int64, as *db.AssetStore, ts *db.ExplorationStore, goal string, triggers []TriggerEvent, emit func(db.Activity)) (met bool, reason string, err error) {
-	ctx, span := telemetry.Start(ctx, "pojun.plan",
+	ctx, span := telemetry.Start(ctx, "yctzpj.plan",
 		attribute.Int64("task.id", taskID),
 		attribute.String("gen_ai.request.model", p.model),
 	)

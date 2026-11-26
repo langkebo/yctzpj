@@ -93,9 +93,9 @@ func (meteredStreamProvider) Stream(context.Context, llm.CompletionRequest) iter
 }
 
 func TestSideUsageRecordedOnceOnConsumerCancellation(t *testing.T) {
-	dsn := os.Getenv("POJUN_PG_DSN")
+	dsn := os.Getenv("YCTZPJ_PG_DSN")
 	if dsn == "" {
-		t.Skip("requires isolated POJUN_PG_DSN")
+		t.Skip("requires isolated YCTZPJ_PG_DSN")
 	}
 	pg, err := db.Open(dsn)
 	if err != nil {

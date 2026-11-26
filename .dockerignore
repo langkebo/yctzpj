@@ -3,9 +3,9 @@
 web/.next
 web/out
 server/webui/dist
-/pojun
-/pojun.exe
-/pojun-*
+/yctzpj
+/yctzpj.exe
+/yctzpj-*
 /artex
 data
 *.db

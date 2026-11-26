@@ -40,12 +40,12 @@ import (
 	"github.com/langkebo/yctzpj/vault"
 )
 
-// BuildVersion is the backend application version, injected from cmd/pojun at
+// BuildVersion is the backend application version, injected from cmd/yctzpj at
 // startup (which in turn gets it from -ldflags "-X main.version=<tag>").
 // Defaults to "dev" for local builds. Exposed to the frontend via GET /api/health.
 var BuildVersion = "dev"
 
-// Server exposes the POJUN backend over a JSON HTTP API for the shadcn/ui
+// Server exposes the YCTZPJ backend over a JSON HTTP API for the shadcn/ui
 // frontend.
 type Server struct {
 	m      *Manager
@@ -408,7 +408,7 @@ func (s *Server) agentMaxTurns(key string) int {
 
 // agentRunSeconds returns the configured wall-clock run budget (seconds) for an
 // agent key (0 = unlimited; 1200 fallback when no DB or no row, matching the
-// seed default and upstream POJUN-upstream).
+// seed default and upstream YCTZPJ-upstream).
 //
 // 兜底值跟着种子默认走（1200），不是 3600：DB 读不出来时回落到一个**长** run
 // 会让所有意图一起变慢（2026-10-21 实测 3600s 时 4 个意图跑满一小时、
@@ -1042,7 +1042,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/findings/{id}/regression", s.findingRegression)
 	mux.HandleFunc("POST /api/findings/{id}/regression/check", s.checkFindingRegression)
 	mux.HandleFunc("GET /api/tools/inventory", s.toolsInventory)
-	// 宿主环境:体检(含一键安装可用性)+ 一键安装(经特权助手 pojun-hostd)
+	// 宿主环境:体检(含一键安装可用性)+ 一键安装(经特权助手 yctzpj-hostd)
 	mux.HandleFunc("GET /api/hostenv/status", s.hostenvStatus)
 	mux.HandleFunc("PUT /api/hostenv/sources", s.hostenvSaveSources)
 	mux.HandleFunc("GET /api/c2/config", s.c2ConfigGet)
@@ -1207,7 +1207,7 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 
 // version 是鉴权的版本查询（更新卡轮询换装完成用）。
 func (s *Server) version(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, 200, map[string]any{"service": "pojun", "version": BuildVersion})
+	writeJSON(w, 200, map[string]any{"service": "yctzpj", "version": BuildVersion})
 }
 
 func (s *Server) stats(w http.ResponseWriter, r *http.Request) {
@@ -2545,7 +2545,7 @@ func (s *Server) findingsExport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	stage, err := os.MkdirTemp("", "pojun-finding-export-")
+	stage, err := os.MkdirTemp("", "yctzpj-finding-export-")
 	if err != nil {
 		writeErr(w, 500, err.Error())
 		return
@@ -2607,7 +2607,7 @@ func (s *Server) findingsExport(w http.ResponseWriter, r *http.Request) {
 					return s.artifactImageResolver(strconv.FormatInt(*fCopy.TaskID, 10), fCopy.ID)
 				}(),
 			})
-			fname := fmt.Sprintf("pojun-finding-%d-%s.docx", fCopy.ID, now.Format("20060102"))
+			fname := fmt.Sprintf("yctzpj-finding-%d-%s.docx", fCopy.ID, now.Format("20060102"))
 			docFile := filepath.Join(stage, fname)
 			file, err := os.Create(docFile)
 			if err != nil {

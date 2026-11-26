@@ -194,7 +194,7 @@ func (s *Server) handleDiagnosticsExport(w http.ResponseWriter, r *http.Request)
 
 	w.Header().Set("Content-Type", "application/zip")
 	w.Header().Set("Content-Disposition",
-		fmt.Sprintf(`attachment; filename="pojun-diagnostics-%s%s.zip"`, time.Now().Format("20060102-150405"),
+		fmt.Sprintf(`attachment; filename="yctzpj-diagnostics-%s%s.zip"`, time.Now().Format("20060102-150405"),
 			map[bool]string{true: "-detail", false: ""}[opts.Detail]))
 	w.WriteHeader(200)
 

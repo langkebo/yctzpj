@@ -27,9 +27,9 @@ func TestRenderToolRoutingStats(t *testing.T) {
 }
 
 func TestToolRoutingBlock(t *testing.T) {
-	dsn := os.Getenv("POJUN_PG_DSN")
+	dsn := os.Getenv("YCTZPJ_PG_DSN")
 	if dsn == "" {
-		t.Skip("POJUN_PG_DSN not set")
+		t.Skip("YCTZPJ_PG_DSN not set")
 	}
 	d, err := db.Open(dsn)
 	if err != nil {

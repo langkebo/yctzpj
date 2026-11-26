@@ -57,7 +57,7 @@ func startFakeHostd(t *testing.T) string {
 // 进 skipped 带原因；重复项去重。
 func TestHostenvInstallBatch(t *testing.T) {
 	sock := startFakeHostd(t)
-	t.Setenv("POJUN_HOSTD_SOCKET", sock)
+	t.Setenv("YCTZPJ_HOSTD_SOCKET", sock)
 	s := &Server{}
 
 	body, _ := json.Marshal(map[string]any{
@@ -111,7 +111,7 @@ func TestHostenvInstallBatch(t *testing.T) {
 }
 
 func TestHostenvMirror(t *testing.T) {
-	t.Setenv("POJUN_HOSTD_SOCKET", startFakeHostd(t))
+	t.Setenv("YCTZPJ_HOSTD_SOCKET", startFakeHostd(t))
 	s := &Server{}
 	tool := hosttools.Tool{ID: "nmap", Kind: hosttools.KindApt}
 	_, code, err := s.forwardHostInstall(context.Background(), tool, "", hostd.InstallSources{APT: "tencent"})

@@ -176,7 +176,7 @@ func (s *Server) exportTaskDocx(w http.ResponseWriter, r *http.Request) {
 		ArtifactImage:  s.artifactImageResolver(t.ID, 0),
 		Coverage:       s.reportCoverage(t),
 	})
-	name := fmt.Sprintf("pojun-report-task%s-%s.docx", t.ID, time.Now().Format("20060102"))
+	name := fmt.Sprintf("yctzpj-report-task%s-%s.docx", t.ID, time.Now().Format("20060102"))
 	w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
 	w.Header().Set("Content-Disposition", attachmentDisposition(name))
 	w.WriteHeader(200)
@@ -231,7 +231,7 @@ func (s *Server) artifactImageResolver(taskID string, onlyFindingID int64) func(
 
 // shrinkDocxImage 把大图缩到长边 1600 的 JPEG；失败返回 false 由调用方用原图。
 func (s *Server) shrinkDocxImage(data []byte) ([]byte, bool) {
-	f, err := os.CreateTemp("", "pojun-embed-*.img")
+	f, err := os.CreateTemp("", "yctzpj-embed-*.img")
 	if err != nil {
 		return nil, false
 	}
@@ -326,7 +326,7 @@ func (s *Server) exportFindingDocx(w http.ResponseWriter, r *http.Request) {
 			return s.artifactImageResolver(strconv.FormatInt(*f.TaskID, 10), f.ID)
 		}(),
 	})
-	name := fmt.Sprintf("pojun-finding-%d-%s.docx", f.ID, time.Now().Format("20060102"))
+	name := fmt.Sprintf("yctzpj-finding-%d-%s.docx", f.ID, time.Now().Format("20060102"))
 	w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
 	w.Header().Set("Content-Disposition", attachmentDisposition(name))
 	w.WriteHeader(200)

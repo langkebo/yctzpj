@@ -120,7 +120,7 @@ func (m *Manager) FindBinary(configured string) (string, error) {
 		}
 	}
 	add(configured)
-	add(os.Getenv("POJUN_MIHOMO_PATH"))
+	add(os.Getenv("YCTZPJ_MIHOMO_PATH"))
 	add(filepath.Join(m.dir, "mihomo"))
 	add(filepath.Join(m.dir, "mihomo.exe"))
 	add(filepath.Join(filepath.Dir(m.dir), "tools", "mihomo"))
@@ -142,7 +142,7 @@ func (m *Manager) FindBinary(configured string) (string, error) {
 	if configured != "" {
 		return "", fmt.Errorf("配置的 mihomo 路径不存在: %s", configured)
 	}
-	return "", fmt.Errorf("未找到 mihomo 内核：可点「安装 mihomo」自动下载，或把 mihomo 放到 %s，或设置 POJUN_MIHOMO_PATH", filepath.Join(m.dir, "mihomo"))
+	return "", fmt.Errorf("未找到 mihomo 内核：可点「安装 mihomo」自动下载，或把 mihomo 放到 %s，或设置 YCTZPJ_MIHOMO_PATH", filepath.Join(m.dir, "mihomo"))
 }
 
 func (m *Manager) Status() Status {
@@ -193,11 +193,11 @@ func (m *Manager) Status() Status {
 //
 //	Mode="" / "group"  —— MATCH 到 Preferred（组或节点；空=第一个组，旧行为）
 //	Mode="node"        —— MATCH 到 Preferred 指定的单个节点
-//	Mode="load-balance"—— 在所选 Nodes 上建轮询组 POJUN-AUTO，MATCH 到它
+//	Mode="load-balance"—— 在所选 Nodes 上建轮询组 YCTZPJ-AUTO，MATCH 到它
 //	Mode="url-test"    —— 所选 Nodes 自动测速选最快（url-test）
 //	Mode="fallback"    —— 所选 Nodes 按顺序故障转移
 //
-// Nodes 只对 load-balance/url-test/fallback 生效；组名固定 POJUN-AUTO，
+// Nodes 只对 load-balance/url-test/fallback 生效；组名固定 YCTZPJ-AUTO，
 // 每次启动按最新选择重建，不与订阅自带组冲突（同名则覆盖）。
 type StartOptions struct {
 	Preferred string
@@ -209,7 +209,7 @@ type StartOptions struct {
 	ControllerSecret string
 }
 
-const autoGroupName = "POJUN-AUTO"
+const autoGroupName = "YCTZPJ-AUTO"
 
 // Start 用整份 Clash YAML 启动 mihomo，并等 mixed-port 真正可连。
 // requestedPort=0 时自动选一个空闲端口。
@@ -422,7 +422,7 @@ func (m *Manager) writeConfig(yamlText string, port int, opts StartOptions) (str
 	return m.configPath, nil
 }
 
-// applyOutboundPlan 按 StartOptions 决定 MATCH 出口，必要时注入 POJUN-AUTO 组。
+// applyOutboundPlan 按 StartOptions 决定 MATCH 出口，必要时注入 YCTZPJ-AUTO 组。
 func applyOutboundPlan(cfg map[string]any, opts StartOptions) (string, error) {
 	mode := strings.ToLower(strings.TrimSpace(opts.Mode))
 	switch mode {
@@ -507,7 +507,7 @@ func (m *Manager) RestartFromConfig(ctx context.Context, port int) (Status, erro
 }
 
 // readActivePlan 从已写入的配置文件反推实际出口：rules 的第一条 MATCH,<名字>。
-// 若名字是自建组 POJUN-AUTO，再取该组的 type 与 proxies 作为模式/节点。
+// 若名字是自建组 YCTZPJ-AUTO，再取该组的 type 与 proxies 作为模式/节点。
 func readActivePlan(configPath string) (outbound, mode string, nodes []string) {
 	raw, err := os.ReadFile(configPath)
 	if err != nil {
@@ -645,7 +645,7 @@ func (m *Manager) Install(ctx context.Context, proxyURL string, mirrors []string
 	defer cancelAPI()
 	req, _ := http.NewRequestWithContext(apiCtx, http.MethodGet, api, nil)
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "pojun-mihomo-installer")
+	req.Header.Set("User-Agent", "yctzpj-mihomo-installer")
 	resp, err := client.Do(req)
 	if err != nil {
 		return InstallResult{}, fmt.Errorf("查询 mihomo 最新版本失败: %w", err)

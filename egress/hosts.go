@@ -64,7 +64,7 @@ var nonHostTLD = map[string]bool{
 	"so": true, "dll": true, "exe": true, "bin": true, "db": true, "sql": true,
 	"doc": true, "docx": true, "xls": true, "xlsx": true, "pdf": true, "ppt": true,
 	"pptx": true, "env": true, "lock": true, "sum": true, "mod": true,
-	// systemd 单元后缀：`systemctl status pojun.service` 里的 pojun.service 不是主机，
+	// systemd 单元后缀：`systemctl status yctzpj.service` 里的 yctzpj.service 不是主机，
 	// 实测被打进 host 表（task 103 复查时看到的假条目），会白白占名额。
 	"service": true, "timer": true, "socket": true, "target": true, "mount": true,
 	"path": true, "slice": true, "scope": true, "device": true, "swap": true,

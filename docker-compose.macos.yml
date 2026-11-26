@@ -19,13 +19,13 @@
 # skills/ 保留 bind mount（少量只读文件，损耗可接受；改 skill 不用重建镜像）。
 
 services:
-  pojun:
+  yctzpj:
     volumes:
       # 覆盖主 compose 的 ./data:/app/data —— 同 target 时以本文件为准
-      - pojun-data-macos:/app/data
+      - yctzpj-data-macos:/app/data
     ports:
       # 回连端口范围映射（按需增删；manual 模式下 LHOST 填宿主机局域网 IP）：
       - "4444-4450:4444-4450"
 
 volumes:
-  pojun-data-macos:
+  yctzpj-data-macos:

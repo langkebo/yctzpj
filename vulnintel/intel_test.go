@@ -9,13 +9,13 @@ import (
 	"github.com/langkebo/yctzpj/db"
 )
 
-// testStore mirrors the other packages' testmain pattern: without POJUN_PG_DSN
+// testStore mirrors the other packages' testmain pattern: without YCTZPJ_PG_DSN
 // the suite skips (tables live in the shared idempotent schema).
 func testStore(t *testing.T) *Store {
 	t.Helper()
-	dsn := os.Getenv("POJUN_PG_DSN")
+	dsn := os.Getenv("YCTZPJ_PG_DSN")
 	if dsn == "" {
-		t.Skip("requires POJUN_PG_DSN")
+		t.Skip("requires YCTZPJ_PG_DSN")
 	}
 	pg, err := db.Open(dsn)
 	if err != nil {

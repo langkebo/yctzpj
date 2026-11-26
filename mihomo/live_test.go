@@ -11,12 +11,12 @@ import (
 // 下载 mihomo → 用本机 Clash 作为上游启动 → 经 mixed-port 出网。
 // 默认跳过；需要时：
 //
-//	POJUN_MIHOMO_LIVE=1 POJUN_MIHOMO_PROXY=http://127.0.0.1:7897 go test ./mihomo -run TestLiveInstallAndStart -v
+//	YCTZPJ_MIHOMO_LIVE=1 YCTZPJ_MIHOMO_PROXY=http://127.0.0.1:7897 go test ./mihomo -run TestLiveInstallAndStart -v
 func TestLiveInstallAndStart(t *testing.T) {
-	if os.Getenv("POJUN_MIHOMO_LIVE") != "1" {
-		t.Skip("设置 POJUN_MIHOMO_LIVE=1 才跑真实下载/启动")
+	if os.Getenv("YCTZPJ_MIHOMO_LIVE") != "1" {
+		t.Skip("设置 YCTZPJ_MIHOMO_LIVE=1 才跑真实下载/启动")
 	}
-	proxy := os.Getenv("POJUN_MIHOMO_PROXY")
+	proxy := os.Getenv("YCTZPJ_MIHOMO_PROXY")
 	if proxy == "" {
 		proxy = "http://127.0.0.1:7897"
 	}

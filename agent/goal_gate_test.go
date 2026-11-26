@@ -34,7 +34,7 @@ func TestGoalRequiresCapabilityEvidence(t *testing.T) {
 func TestProveGoalCapabilityGate(t *testing.T) {
 	dsn, _, err := db.DSN()
 	if err != nil || dsn == "" {
-		t.Skip("requires POJUN_PG_DSN")
+		t.Skip("requires YCTZPJ_PG_DSN")
 	}
 	d, err := db.Open(dsn)
 	if err != nil {
@@ -99,7 +99,7 @@ func TestProveGoalCapabilityGate(t *testing.T) {
 func TestProveGoalNegativeGoalAllowsFact(t *testing.T) {
 	dsn, _, err := db.DSN()
 	if err != nil || dsn == "" {
-		t.Skip("requires POJUN_PG_DSN")
+		t.Skip("requires YCTZPJ_PG_DSN")
 	}
 	d, err := db.Open(dsn)
 	if err != nil {

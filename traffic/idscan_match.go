@@ -41,7 +41,7 @@ func identityFind(hay, pat []byte, boundary bool) int {
 }
 
 // identityBoundaryOK enforces an ASCII identifier-like boundary. Underscore is
-// deliberately not a boundary byte: env prefixes such as POJUN_WORKER_CHAT are
+// deliberately not a boundary byte: env prefixes such as YCTZPJ_WORKER_CHAT are
 // brand evidence, not a word continuation.
 func identityBoundaryOK(hay []byte, start, end int) bool {
 	if start > 0 && isIdentityWordByte(hay[start-1]) {

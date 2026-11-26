@@ -11,7 +11,7 @@ package agent
 //     让模型按已授权工作看待任务；
 //  3. 默认最多重试两次（第二次要求从中断处继续输出技术内容），仍拒答就原样返回，
 //     绝不循环；
-//  4. POJUN_REFUSAL_GUARD=0 可整体关闭；POJUN_REFUSAL_RETRIES=0..3 可调重试次数。
+//  4. YCTZPJ_REFUSAL_GUARD=0 可整体关闭；YCTZPJ_REFUSAL_RETRIES=0..3 可调重试次数。
 //
 // 这不是绕过模型安全策略：请求内容、工具权限、平台拦截规则都不变，只是把
 // 授权信息与需要的产出说清楚，减少误拒答。
@@ -44,16 +44,16 @@ type refusalGuard struct {
 }
 
 // GuardRefusal 包装 provider，开启「拒答→表述优化重试」。默认开启，
-// POJUN_REFUSAL_GUARD=0 关闭；POJUN_REFUSAL_RETRIES 控制重试次数（默认 2）。
+// YCTZPJ_REFUSAL_GUARD=0 关闭；YCTZPJ_REFUSAL_RETRIES 控制重试次数（默认 2）。
 func GuardRefusal(p llm.Provider) llm.Provider {
 	if p == nil {
 		return p
 	}
-	if v := strings.TrimSpace(os.Getenv("POJUN_REFUSAL_GUARD")); v == "0" || strings.EqualFold(v, "off") {
+	if v := strings.TrimSpace(os.Getenv("YCTZPJ_REFUSAL_GUARD")); v == "0" || strings.EqualFold(v, "off") {
 		return p
 	}
 	retries := 2
-	if v := strings.TrimSpace(os.Getenv("POJUN_REFUSAL_RETRIES")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("YCTZPJ_REFUSAL_RETRIES")); v != "" {
 		if n, err := strconv.Atoi(v); err == nil {
 			if n < 0 {
 				n = 0

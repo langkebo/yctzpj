@@ -9,7 +9,7 @@ import (
 )
 
 // 内置场景随二进制分发：release zip 只带可执行文件与 skills，不会带仓库里的
-// eval/scenarios 目录；embed 之后 `pojun-maint bench score --scenario dvwa-sqli-xss`
+// eval/scenarios 目录；embed 之后 `yctzpj-maint bench score --scenario dvwa-sqli-xss`
 // 在任意部署上都能直接用，不再依赖手工上传 manifest。
 //
 //go:embed scenarios/*.json

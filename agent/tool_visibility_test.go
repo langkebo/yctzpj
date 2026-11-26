@@ -39,7 +39,7 @@ func TestBM25Index(t *testing.T) {
 }
 
 func TestApplyToolVisibility(t *testing.T) {
-	t.Setenv("POJUN_TOOL_VISIBILITY_LIMIT", "10")
+	t.Setenv("YCTZPJ_TOOL_VISIBILITY_LIMIT", "10")
 	var tools []actool.CoreTool
 	tools = append(tools, fakeTool("Bash", "run commands"), fakeTool("record_fact", "write fact"))
 	for i := 0; i < 20; i++ {
@@ -73,7 +73,7 @@ func TestApplyToolVisibility(t *testing.T) {
 }
 
 func TestApplyToolVisibilityOff(t *testing.T) {
-	t.Setenv("POJUN_TOOL_VISIBILITY_LIMIT", "0")
+	t.Setenv("YCTZPJ_TOOL_VISIBILITY_LIMIT", "0")
 	tools := []actool.CoreTool{fakeTool("Bash", "run"), fakeTool("x", "x")}
 	out, def := applyToolVisibility(context.Background(), tools, DeferredInfo{})
 	if len(out) != 2 || len(def.Deferred) != 0 {

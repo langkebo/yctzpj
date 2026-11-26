@@ -1,13 +1,13 @@
-// Command pojun-hostd 是 POJUN 的特权安装助手。
+// Command yctzpj-hostd 是 YCTZPJ 的特权安装助手。
 //
 // 它由 systemd 以 root 常驻,只监听一个 Unix socket,按 hosttools 白名单执行
-// 「一键安装」。主服务(pojun)受 NoNewPrivileges + ProtectSystem=strict 限制无法
+// 「一键安装」。主服务(yctzpj)受 NoNewPrivileges + ProtectSystem=strict 限制无法
 // 提权,因此安装动作必须落在这里。
 //
 // 用法:
 //
-//	pojun-hostd -socket /run/pojun/hostd.sock -socket-group pojun
-//	pojun-hostd -check          # 自检:包管理器/目录权限/白名单,不启动服务
+//	yctzpj-hostd -socket /run/yctzpj/hostd.sock -socket-group yctzpj
+//	yctzpj-hostd -check          # 自检:包管理器/目录权限/白名单,不启动服务
 package main
 
 import (
@@ -34,8 +34,9 @@ import (
 var version = "dev"
 
 func main() {
+	migrateLegacyEnv()
 	var (
-		socketPath  = flag.String("socket", "/run/pojun/hostd.sock", "Unix socket 路径")
+		socketPath  = flag.String("socket", "/run/yctzpj/hostd.sock", "Unix socket 路径")
 		socketMode  = flag.String("socket-mode", "0660", "socket 权限(八进制)")
 		socketGroup = flag.String("socket-group", "", "socket 属组(留空=不改,通常填主服务的运行用户)")
 		check       = flag.Bool("check", false, "自检后退出(不启动服务)")
@@ -45,7 +46,7 @@ func main() {
 	flag.Parse()
 
 	if *showVer {
-		fmt.Println("pojun-hostd", version)
+		fmt.Println("yctzpj-hostd", version)
 		return
 	}
 
@@ -167,7 +168,7 @@ func firstNonEmpty(vals ...string) string {
 
 // runCheck 不启动服务,只报告环境是否满足安装条件——供部署脚本与排障用。
 func runCheck(socketPath, group string, mgr hostd.PkgMgr) {
-	fmt.Printf("pojun-hostd %s\n", version)
+	fmt.Printf("yctzpj-hostd %s\n", version)
 	fmt.Printf("euid        : %d (需要 0)\n", os.Geteuid())
 	fmt.Printf("pkg_mgr     : %q (apt/dnf 用于系统源工具)\n", string(mgr))
 	fmt.Printf("socket      : %s\n", socketPath)
@@ -221,4 +222,26 @@ func parseMode(s string) os.FileMode {
 		log.Fatalf("[hostd] socket-mode 需为八进制,收到 %q", s)
 	}
 	return os.FileMode(v)
+}
+
+// migrateLegacyEnv 把旧环境变量名（POJUN_*）迁移到新名（YCTZPJ_*）。
+//
+// 项目从 pojun 改名为 yctzpj 后，现网 systemd / compose / 部署脚本里仍写着 POJUN_*。
+// 硬切会让升级后的进程读不到 DSN、绑定地址、密钥，直接起不来。这里只做单向前缀
+// 复制：新名已设置则以新名为准，旧名仅作回退，不覆盖显式配置。
+func migrateLegacyEnv() {
+	for _, kv := range os.Environ() {
+		if !strings.HasPrefix(kv, "POJUN_") {
+			continue
+		}
+		i := strings.IndexByte(kv, '=')
+		if i < 0 {
+			continue
+		}
+		neu := "YCTZPJ_" + kv[len("POJUN_"):i]
+		if _, ok := os.LookupEnv(neu); ok {
+			continue
+		}
+		_ = os.Setenv(neu, kv[i+1:])
+	}
 }

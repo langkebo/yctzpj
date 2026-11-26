@@ -7,7 +7,7 @@
 #   （KeepAlive）→ /api/health 200 → 幂等重跑（升级路径不动数据）。
 #
 # 不在范围：LibreOffice cask（约 400MB 下载，仅提示不安装）、渗透工具链、
-# pojun-hostd（macOS 本就不支持）。这些在文档里如实说明。
+# yctzpj-hostd（macOS 本就不支持）。这些在文档里如实说明。
 #
 # runner 用 macos-15（ARM）：macos-14 已被 GitHub 淘汰（label 不可用）。
 # 版本默认冒烟当前最新 Release（用 -y 非交互模式）。
@@ -35,7 +35,7 @@ jobs:
     env:
       # 冒烟钉一个明确的已发布版本，避免 latest 变动导致不可复现；
       # 版本里有 darwin 包自 v0.4.66 起。
-      POJUN_SMOKE_VERSION: v0.4.66
+      YCTZPJ_SMOKE_VERSION: v0.4.66
     steps:
       - uses: actions/checkout@v5
 
@@ -50,7 +50,7 @@ jobs:
       - name: Run install.sh (macOS / binary / non-interactive)
         run: |
           set -o pipefail
-          bash install.sh --mode=binary -y --version="$POJUN_SMOKE_VERSION" 2>&1 | tee /tmp/install.log
+          bash install.sh --mode=binary -y --version="$YCTZPJ_SMOKE_VERSION" 2>&1 | tee /tmp/install.log
           rc=$?
           echo "install.sh pipeline exit code: $rc"
           echo "── install.log 完整尾部 ──"
@@ -58,7 +58,7 @@ jobs:
           # 关键里程碑必须在输出里出现，防止脚本静默降级
           grep -q "PostgreSQL 就绪" /tmp/install.log
           grep -q "SHA256 校验通过" /tmp/install.log
-          grep -q "数据库 pojun 就绪" /tmp/install.log
+          grep -q "数据库 yctzpj 就绪" /tmp/install.log
           grep -q "launchd 服务已注册" /tmp/install.log
           # 诊断：中文 grep 在 macos runner 上曾莫名失败——失败时 dump 字节真相
           grep -q "服务已就绪" /tmp/install.log || {
@@ -75,21 +75,21 @@ jobs:
         run: |
           set -e
           # launchd 服务在跑
-          launchctl print "gui/$(id -u)/com.pojun" | grep -q "state = running" \
-            || launchctl print "gui/$(id -u)/com.pojun" | grep -E "pid = [0-9]+"
+          launchctl print "gui/$(id -u)/com.yctzpj" | grep -q "state = running" \
+            || launchctl print "gui/$(id -u)/com.yctzpj" | grep -E "pid = [0-9]+"
           # 健康检查
           code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/api/health)
-          [ "$code" = "200" ] || { echo "health=$code"; tail -50 ~/pojun/pojun.launchd.log; exit 1; }
+          [ "$code" = "200" ] || { echo "health=$code"; tail -50 ~/yctzpj/yctzpj.launchd.log; exit 1; }
           echo "health 200 OK"
           # 数据库角色与库（psql 默认连用户同名库，runner 用户 runner 没有同名库）
           PGBIN="$(brew --prefix)/opt/postgresql@16/bin"
-          "$PGBIN/psql" -d postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname='pojun'" | grep -q 1
-          "$PGBIN/psql" -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='pojun'" | grep -q 1
+          "$PGBIN/psql" -d postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname='yctzpj'" | grep -q 1
+          "$PGBIN/psql" -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='yctzpj'" | grep -q 1
           # config.json 权限
-          [ "$(stat -f '%Lp' ~/pojun/config.json)" = "600" ]
+          [ "$(stat -f '%Lp' ~/yctzpj/config.json)" = "600" ]
           # 绑定断言：plist 必须显式传 -addr，且只监听回环。
           # 旧 plist 不传 -addr，start.sh 会吃到旧二进制默认的 :8787（全接口）。
-          args=$(/usr/libexec/PlistBuddy -c 'Print :ProgramArguments' ~/Library/LaunchAgents/com.pojun.plist)
+          args=$(/usr/libexec/PlistBuddy -c 'Print :ProgramArguments' ~/Library/LaunchAgents/com.yctzpj.plist)
           echo "$args" | grep -q -- '-addr'
           echo "$args" | grep -q '127.0.0.1:8787'
           lsof -nP -iTCP:8787 -sTCP:LISTEN | grep -q '127.0.0.1:8787'
@@ -99,10 +99,10 @@ jobs:
       - name: Verify idempotent re-run (upgrade path)
         run: |
           # 二次执行 = 原地升级：config.json / 数据库必须原样保留
-          md5_before=$(md5 -q ~/pojun/config.json)
-          bash install.sh --mode=binary -y --version="$POJUN_SMOKE_VERSION" >/tmp/reinstall.log 2>&1
+          md5_before=$(md5 -q ~/yctzpj/config.json)
+          bash install.sh --mode=binary -y --version="$YCTZPJ_SMOKE_VERSION" >/tmp/reinstall.log 2>&1
           grep -q "沿用既有 config.json" /tmp/reinstall.log
-          md5_after=$(md5 -q ~/pojun/config.json)
+          md5_after=$(md5 -q ~/yctzpj/config.json)
           [ "$md5_before" = "$md5_after" ] || { echo "config.json 被覆盖！"; exit 1; }
           code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/api/health)
           [ "$code" = "200" ] || { echo "reinstall health=$code"; exit 1; }
@@ -110,8 +110,8 @@ jobs:
 
       - name: Verify KeepAlive (kill process, launchd revives)
         run: |
-          # KeepAlive 语义验证：杀掉 pojun 进程，launchd + start.sh 应把它拉回来
-          pkill -x pojun || true
+          # KeepAlive 语义验证：杀掉 yctzpj 进程，launchd + start.sh 应把它拉回来
+          pkill -x yctzpj || true
           sleep 15
           code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1:8787/api/health)
           [ "$code" = "200" ] || { echo "after kill health=$code"; exit 1; }
@@ -123,4 +123,4 @@ jobs:
           echo "── install.log tail ──"
           tail -20 /tmp/install.log 2>/dev/null || true
           echo "── launchd log tail ──"
-          tail -20 ~/pojun/pojun.launchd.log 2>/dev/null || true
+          tail -20 ~/yctzpj/yctzpj.launchd.log 2>/dev/null || true
