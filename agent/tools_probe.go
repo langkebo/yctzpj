@@ -100,6 +100,11 @@ func (t *ToolSet) ensureProbeScript() string {
 	if strings.TrimSpace(t.runDir) == "" {
 		return ""
 	}
+	// 目录可能还没建（对话的工作区任务从没跑过，tasks/<id>/ 不存在），
+	// 先建出来再写；否则 WriteFile 失败会被上层误报成「没有可用的工作目录」。
+	if err := os.MkdirAll(t.runDir, 0o755); err != nil {
+		return ""
+	}
 	// 每次覆盖写，不复用既有同名文件：runDir 同时是模型写中间产物的目录，
 	// 若模型先创建了同名文件，复用会让工具执行模型的脚本而不是平台脚本。
 	p := filepath.Join(t.runDir, probeScriptName)

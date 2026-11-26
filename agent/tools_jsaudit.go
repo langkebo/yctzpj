@@ -608,6 +608,11 @@ func (t *ToolSet) ensureJsAuditScript() string {
 	if strings.TrimSpace(t.runDir) == "" {
 		return ""
 	}
+	// 目录可能还没建（对话的工作区任务从没跑过，tasks/<id>/ 不存在），
+	// 先建出来再写；否则 WriteFile 失败会被上层误报成「没有可用的工作目录」。
+	if err := os.MkdirAll(t.runDir, 0o755); err != nil {
+		return ""
+	}
 	// 每次覆盖写，不复用既有同名文件（理由同 ensureProbeScript）。
 	p := filepath.Join(t.runDir, jsAuditScriptName)
 	if err := os.WriteFile(p, []byte(jsAuditScript), 0o755); err != nil {
