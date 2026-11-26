@@ -24,7 +24,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chu0119/pojun/agent"
+	"github.com/langkebo/yctzpj/agent"
 )
 
 // 出口类型枚举。与 Manager.ProxyAddr() 的分支一一对应。

@@ -21,7 +21,7 @@ import (
 	"strings"
 
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/chu0119/pojun/db"
+	"github.com/langkebo/yctzpj/db"
 )
 
 const defaultToolVisibilityLimit = 0 // 默认关闭；设置 POJUN_TOOL_VISIBILITY_LIMIT=30 才启用

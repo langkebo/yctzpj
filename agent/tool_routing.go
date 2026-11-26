@@ -12,7 +12,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/chu0119/pojun/db"
+	"github.com/langkebo/yctzpj/db"
 )
 
 // toolRoutingExclude 是写回/控制类工具：它们的失败是平台/参数问题，不是

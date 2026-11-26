@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chu0119/pojun/db"
+	"github.com/langkebo/yctzpj/db"
 )
 
 // ── 状态机单测（无 DB） ─────────────────────────────────────────────

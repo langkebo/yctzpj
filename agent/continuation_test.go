@@ -6,7 +6,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/chu0119/pojun/db"
+	"github.com/langkebo/yctzpj/db"
 )
 
 // summary 长度上限：超长要截断，保留头部（目标+做什么在开头）。

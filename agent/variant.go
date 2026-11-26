@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/chu0119/pojun/db"
+	"github.com/langkebo/yctzpj/db"
 )
 
 // 变体分析意图族（v0.4.94 经验层，方向调研批次三）：validator PASS 的 critical/high

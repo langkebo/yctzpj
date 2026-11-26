@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/chu0119/pojun/db"
-	"github.com/chu0119/pojun/traffic"
+	"github.com/langkebo/yctzpj/db"
+	"github.com/langkebo/yctzpj/traffic"
 )
 
 // DTO/serialization layer: each handler emits EXACTLY the frontend's spec shapes

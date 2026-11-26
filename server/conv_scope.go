@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/chu0119/pojun/agent"
-	"github.com/chu0119/pojun/egress"
+	"github.com/langkebo/yctzpj/agent"
+	"github.com/langkebo/yctzpj/egress"
 )
 
 // convScope 缓存：guard 每次工具调用都要问一次，直接打库太浪费。

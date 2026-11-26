@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chu0119/pojun/agent"
-	"github.com/chu0119/pojun/db"
+	"github.com/langkebo/yctzpj/agent"
+	"github.com/langkebo/yctzpj/db"
 )
 
 // 覆盖矩阵缺口提醒（v0.4.100 重写）。

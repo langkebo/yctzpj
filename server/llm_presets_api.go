@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chu0119/pojun/llmpresets"
+	"github.com/langkebo/yctzpj/llmpresets"
 )
 
 // LLM 配置的厂商知识层端点（v0.4.91 配置重构）：全部只读、纯增量，

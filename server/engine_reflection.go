@@ -6,8 +6,8 @@ import (
 	"log"
 	"strings"
 
-	"github.com/chu0119/pojun/agent"
-	"github.com/chu0119/pojun/db"
+	"github.com/langkebo/yctzpj/agent"
+	"github.com/langkebo/yctzpj/db"
 )
 
 // recordIntentReflection writes one deterministic terminal lesson per intent

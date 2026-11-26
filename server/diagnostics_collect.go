@@ -5,8 +5,8 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/chu0119/pojun/db"
-	"github.com/chu0119/pojun/traffic"
+	"github.com/langkebo/yctzpj/db"
+	"github.com/langkebo/yctzpj/traffic"
 )
 
 // diagQuery 执行一条只读查询并把结果转成 []map[string]any（列名 → 值）。

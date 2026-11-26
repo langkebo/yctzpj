@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/chu0119/pojun/db"
+	"github.com/langkebo/yctzpj/db"
 )
 
 // taskRevive 手动把任务从「模型链耗尽」里拉回来（POST /api/tasks/{id}/revive）。

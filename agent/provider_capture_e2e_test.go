@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/Autumn-27/norma/llm"
-	"github.com/chu0119/pojun/llmrec"
+	"github.com/langkebo/yctzpj/llmrec"
 )
 
 // End-to-end through a real norma provider: the Capture rides the context into

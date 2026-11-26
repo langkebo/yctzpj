@@ -3,7 +3,7 @@ package server
 import (
 	"testing"
 
-	"github.com/chu0119/pojun/traffic"
+	"github.com/langkebo/yctzpj/traffic"
 )
 
 func TestParseLocalPorts(t *testing.T) {

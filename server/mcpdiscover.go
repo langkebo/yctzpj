@@ -11,8 +11,8 @@ import (
 
 	"github.com/Autumn-27/norma/mcp"
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/chu0119/pojun/db"
-	"github.com/chu0119/pojun/mcphttp"
+	"github.com/langkebo/yctzpj/db"
+	"github.com/langkebo/yctzpj/mcphttp"
 )
 
 // mcpHealthCheckTimeout 是单个 MCP 启动/手动健康检查的上限。首次 npx 拉包

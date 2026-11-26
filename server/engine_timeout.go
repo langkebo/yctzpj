@@ -5,14 +5,14 @@ import (
 	"path/filepath"
 
 	"fmt"
-	"github.com/chu0119/pojun/intercept"
+	"github.com/langkebo/yctzpj/intercept"
 	"log"
 	"strconv"
 	"sync/atomic"
 	"time"
 
-	"github.com/chu0119/pojun/agent"
-	"github.com/chu0119/pojun/db"
+	"github.com/langkebo/yctzpj/agent"
+	"github.com/langkebo/yctzpj/db"
 )
 
 // 任务级超时协调器(见 docs/任务级超时与收尾设计.md §4/§8.5)。

@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/chu0119/pojun/hosttools"
+	"github.com/langkebo/yctzpj/hosttools"
 )
 
 func (s *Server) toolsInventory(w http.ResponseWriter, r *http.Request) {

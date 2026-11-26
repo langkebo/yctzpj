@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/chu0119/pojun/db"
-	"github.com/chu0119/pojun/notify"
+	"github.com/langkebo/yctzpj/db"
+	"github.com/langkebo/yctzpj/notify"
 )
 
 // 全局设置键（存在 settings 键值表里，无需建表）。

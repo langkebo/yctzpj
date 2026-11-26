@@ -230,7 +230,7 @@ build_target() {
     -trimpath \
     -ldflags "-s -w -buildid= -X main.version=${POJUN_BUILD_VERSION}" \
     -o "$output" \
-    ./cmd/pojun
+    ./cmd/yctzpj
 
   compress_binary "$output" "$goos"
   if command -v file >/dev/null 2>&1; then file "$output"; fi
@@ -248,7 +248,7 @@ build_target() {
       -trimpath \
       -ldflags "-s -w -buildid= -X main.version=${POJUN_BUILD_VERSION}" \
       -o "$hostd_output" \
-      ./cmd/pojun-hostd
+      ./cmd/yctzpj-hostd
     compress_binary "$hostd_output" "$goos"
     # 离线维护工具（历史数据修补：附件补登记 / 内置提示词更新）。仅在
     # Linux 包内分发；install.sh 装到 /opt/pojun/pojun-maint。
@@ -262,7 +262,7 @@ build_target() {
       -trimpath \
       -ldflags "-s -w -buildid= -X main.version=${POJUN_BUILD_VERSION}" \
       -o "$maint_output" \
-      ./cmd/pojun-maint
+      ./cmd/yctzpj-maint
     compress_binary "$maint_output" "$goos"
   fi
   if [ "$POJUN_PACKAGE" = "1" ]; then package_binary "$output" "$goos" "$goarch"; fi

@@ -14,9 +14,9 @@ import (
 
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/transcript"
-	"github.com/chu0119/pojun/agent"
-	"github.com/chu0119/pojun/db"
-	"github.com/chu0119/pojun/llmrec"
+	"github.com/langkebo/yctzpj/agent"
+	"github.com/langkebo/yctzpj/db"
+	"github.com/langkebo/yctzpj/llmrec"
 )
 
 type taskAgentBundle struct {

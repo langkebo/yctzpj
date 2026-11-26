@@ -17,8 +17,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chu0119/pojun/db"
-	"github.com/chu0119/pojun/traffic"
+	"github.com/langkebo/yctzpj/db"
+	"github.com/langkebo/yctzpj/traffic"
 )
 
 type Store struct {

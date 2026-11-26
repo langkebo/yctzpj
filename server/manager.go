@@ -17,14 +17,14 @@ import (
 	"time"
 
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/chu0119/pojun/agent"
-	pgdb "github.com/chu0119/pojun/db"
-	"github.com/chu0119/pojun/enrich"
-	"github.com/chu0119/pojun/guard"
-	"github.com/chu0119/pojun/intercept"
-	"github.com/chu0119/pojun/mihomo"
-	"github.com/chu0119/pojun/traffic"
-	"github.com/chu0119/pojun/vulnintel"
+	"github.com/langkebo/yctzpj/agent"
+	pgdb "github.com/langkebo/yctzpj/db"
+	"github.com/langkebo/yctzpj/enrich"
+	"github.com/langkebo/yctzpj/guard"
+	"github.com/langkebo/yctzpj/intercept"
+	"github.com/langkebo/yctzpj/mihomo"
+	"github.com/langkebo/yctzpj/traffic"
+	"github.com/langkebo/yctzpj/vulnintel"
 )
 
 // vulnSyncDisabled 由测试在 TestMain 中置位。测试进程不需要真实的情报同步与

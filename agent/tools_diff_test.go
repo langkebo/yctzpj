@@ -17,7 +17,7 @@ import (
 
 	actool "github.com/Autumn-27/norma/tool"
 
-	"github.com/chu0119/pojun/intercept"
+	"github.com/langkebo/yctzpj/intercept"
 )
 
 // 差分的核心判据：只留**结构性**差异，滤掉噪声。

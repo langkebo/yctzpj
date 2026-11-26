@@ -17,11 +17,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/chu0119/pojun/agent"
-	"github.com/chu0119/pojun/config"
-	"github.com/chu0119/pojun/selfupdate"
-	"github.com/chu0119/pojun/server"
-	"github.com/chu0119/pojun/traffic"
+	"github.com/langkebo/yctzpj/agent"
+	"github.com/langkebo/yctzpj/config"
+	"github.com/langkebo/yctzpj/selfupdate"
+	"github.com/langkebo/yctzpj/server"
+	"github.com/langkebo/yctzpj/traffic"
 )
 
 // version is the build version, injected at release time via

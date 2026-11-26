@@ -20,7 +20,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/chu0119/pojun/db"
+	"github.com/langkebo/yctzpj/db"
 )
 
 // ProgramProfileBlock 渲染 program profile 提示块；空 profile 返回空串，

@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chu0119/pojun/vulnintel"
+	"github.com/langkebo/yctzpj/vulnintel"
 )
 
 // 漏洞情报的可配置项（settings）。

@@ -21,7 +21,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-const tracerName = "github.com/chu0119/pojun"
+const tracerName = "github.com/langkebo/yctzpj"
 
 var (
 	initOnce sync.Once

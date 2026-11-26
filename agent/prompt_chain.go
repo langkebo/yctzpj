@@ -3,7 +3,7 @@ package agent
 import (
 	"strings"
 
-	"github.com/chu0119/pojun/hosttools"
+	"github.com/langkebo/yctzpj/hosttools"
 )
 
 // PromptSegment is one ordered piece of a system prompt, exposed for the

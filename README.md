@@ -2,7 +2,11 @@
 
 <img src="screenshots/pojun-logo.png" width="96" alt="Pojun"/>
 
-# 破军 Pojun
+# 破军 Pojun · 下游分支 yctzpj
+
+> 本仓库为 `langkebo/yctzpj`，是 Pojun 的下游分支（模块路径 `github.com/langkebo/yctzpj`）。
+> 发行包与一键安装脚本仍指向上游 `chu0119/Pojun` 的 release。
+
 
 **AI 自主渗透测试平台 · 从一句话目标到可交付漏洞报告**
 
@@ -18,7 +22,7 @@
 
 **Go 单体后端** · **Next.js 内嵌前端** · **PostgreSQL** · **多 Agent 自主推进** · **全程证据留痕**
 
-📦 [一条命令安装](#快速开始) · 🧠 [单技能版 pojun-skill](https://github.com/chu0119/pojun-skill) —— 本平台方法论的单 skill 版，任意 AI Agent 即装即用
+📦 [一条命令安装](#快速开始) · 🧠 [单技能版 pojun-skill](https://github.com/langkebo/yctzpj-skill) —— 本平台方法论的单 skill 版，任意 AI Agent 即装即用
 
 </div>
 

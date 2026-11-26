@@ -9,9 +9,9 @@ import (
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/permission"
 	"github.com/Autumn-27/norma/tool"
-	"github.com/chu0119/pojun/db"
-	"github.com/chu0119/pojun/guard"
-	"github.com/chu0119/pojun/intercept"
+	"github.com/langkebo/yctzpj/db"
+	"github.com/langkebo/yctzpj/guard"
+	"github.com/langkebo/yctzpj/intercept"
 )
 
 // Exercise the actual SDK event -> hook -> execution -> result path. No real

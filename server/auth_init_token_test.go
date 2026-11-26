@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/chu0119/pojun/db"
+	"github.com/langkebo/yctzpj/db"
 )
 
 // 审计 B2：公网部署后、管理员完成 /setup 之前，未认证者可抢占 /api/auth/init

@@ -17,10 +17,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chu0119/pojun/hostd"
-	"github.com/chu0119/pojun/hosttools"
-	"github.com/chu0119/pojun/proxyprobe"
-	"github.com/chu0119/pojun/selfupdate"
+	"github.com/langkebo/yctzpj/hostd"
+	"github.com/langkebo/yctzpj/hosttools"
+	"github.com/langkebo/yctzpj/proxyprobe"
+	"github.com/langkebo/yctzpj/selfupdate"
 )
 
 // 默认 socket 路径,与 hostd 单元里的 -socket 一致;可用环境变量覆盖。

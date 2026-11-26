@@ -52,7 +52,7 @@ POJUN_SKIP_FRONTEND=1 POJUN_SKIP_NPM_CI=1 POJUN_COMPRESS=0 POJUN_PACKAGE=0 \
 
 ## 4. 关键坑（真实踩过的）
 
-- **默认构建不含前端**：`go build ./cmd/pojun` 出的是 stub（页面报「前端未内嵌」）。内嵌必须
+- **默认构建不含前端**：`go build ./cmd/yctzpj` 出的是 stub（页面报「前端未内嵌」）。内嵌必须
   `-tags embedui` 且先 `cp -r web/out server/webui/dist`。别把无 tags 的现场编译版当正式版部署。
 - **dev 版本号禁用一键更新**：`CompareVersions` 只认纯净三段式；`0.3.95-dev` 这类会被判不可比较。
   本机交叉编译验证时传 `POJUN_BUILD_VERSION` 要注意。

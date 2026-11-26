@@ -3,7 +3,7 @@ package server
 import (
 	"net/http"
 
-	"github.com/chu0119/pojun/agent"
+	"github.com/langkebo/yctzpj/agent"
 )
 
 // idleStopStatus 暴露无增量收尾（idle-stop）当前生效的参数。

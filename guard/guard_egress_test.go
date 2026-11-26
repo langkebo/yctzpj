@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chu0119/pojun/egress"
+	"github.com/langkebo/yctzpj/egress"
 )
 
 func withThrottle(t *testing.T, cfg egress.Config) {

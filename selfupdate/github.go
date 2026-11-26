@@ -15,7 +15,7 @@ import (
 //
 // 刻意做成构建期变量而不是**运行时配置项**：更新源可配，等于给任何能改配置的人
 // 一条远程代码执行通道，对一个渗透测试平台来说这个口子开不得。二开/镜像要在构建时
-// 用 `-ldflags "-X github.com/chu0119/pojun/selfupdate.Repo=owner/name"` 覆盖，
+// 用 `-ldflags "-X github.com/langkebo/yctzpj/selfupdate.Repo=owner/name"` 覆盖，
 // 这样改的是产物本身，不是运行期可篡改的开关。
 var Repo = "chu0119/pojun"
 

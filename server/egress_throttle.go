@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chu0119/pojun/egress"
+	"github.com/langkebo/yctzpj/egress"
 )
 
 // wireEgressThrottle 把 settings 表里的节流参数接进 egress 包。

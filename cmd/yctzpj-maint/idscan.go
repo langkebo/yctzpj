@@ -11,7 +11,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/chu0119/pojun/traffic"
+	"github.com/langkebo/yctzpj/traffic"
 )
 
 // runIDScan implements the offline identity scanner (issue #40). It is

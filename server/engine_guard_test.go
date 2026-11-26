@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chu0119/pojun/db"
+	"github.com/langkebo/yctzpj/db"
 )
 
 // v0.4.28 重复调用检测（PentAGI 机制自研）：同一工具+相同入参连续 ≥3 次拦截，

@@ -8,7 +8,7 @@
 # 本地手动构建镜像时，先自行准备二进制：
 #   cd web && npm run build:static && cd ..
 #   cp -r web/out server/webui/dist
-#   CGO_ENABLED=0 GOARCH=amd64 go build -tags embedui -o dist/amd64/pojun ./cmd/pojun
+#   CGO_ENABLED=0 GOARCH=amd64 go build -tags embedui -o dist/amd64/pojun ./cmd/yctzpj
 #   docker build -t pojun:local .
 # kerbrute / waybackurls 上游不发 linux/arm64 资产，用 Go 现场编译补齐
 # （builder 走目标平台的 golang 镜像，产物架构自动正确；QEMU 下只编译这两个

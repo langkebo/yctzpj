@@ -27,7 +27,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/Autumn-27/norma/llm"
-	"github.com/chu0119/pojun/llmguard"
+	"github.com/langkebo/yctzpj/llmguard"
 )
 
 // LooksLikeRefusal 保留旧导出名，实现委托给 llmguard（供测试/外部调用）。

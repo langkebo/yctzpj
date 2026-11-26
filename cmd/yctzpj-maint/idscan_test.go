@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/chu0119/pojun/traffic"
+	"github.com/langkebo/yctzpj/traffic"
 	_ "modernc.org/sqlite"
 )
 

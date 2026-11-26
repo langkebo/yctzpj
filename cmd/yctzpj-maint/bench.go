@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chu0119/pojun/db"
-	"github.com/chu0119/pojun/eval"
+	"github.com/langkebo/yctzpj/db"
+	"github.com/langkebo/yctzpj/eval"
 )
 
 // runBench 是 P1-4 评测 harness 的离线入口。

@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/chu0119/pojun/agent"
-	"github.com/chu0119/pojun/db"
+	"github.com/langkebo/yctzpj/agent"
+	"github.com/langkebo/yctzpj/db"
 )
 
 // 纵深缺口提醒（v0.4.63）。

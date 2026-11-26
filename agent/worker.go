@@ -17,9 +17,9 @@ import (
 	"github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
 	"github.com/Autumn-27/norma/transcript"
-	"github.com/chu0119/pojun/db"
-	"github.com/chu0119/pojun/intercept"
-	"github.com/chu0119/pojun/telemetry"
+	"github.com/langkebo/yctzpj/db"
+	"github.com/langkebo/yctzpj/intercept"
+	"github.com/langkebo/yctzpj/telemetry"
 	"go.opentelemetry.io/otel/attribute"
 )
 

@@ -8,8 +8,8 @@ import (
 	"testing"
 
 	"github.com/Autumn-27/norma/llm"
-	"github.com/chu0119/pojun/db"
-	"github.com/chu0119/pojun/intercept"
+	"github.com/langkebo/yctzpj/db"
+	"github.com/langkebo/yctzpj/intercept"
 )
 
 type reviewCaptureProvider struct{ request llm.CompletionRequest }

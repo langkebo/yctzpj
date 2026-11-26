@@ -4,7 +4,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chu0119/pojun/agent"
+	"github.com/langkebo/yctzpj/agent"
 )
 
 // wireIdleStopConfig 把 settings 表里的无增量收尾参数接进 agent 包。

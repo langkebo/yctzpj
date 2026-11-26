@@ -18,8 +18,8 @@ import (
 
 	"github.com/Autumn-27/norma/hook"
 	actool "github.com/Autumn-27/norma/tool"
-	"github.com/chu0119/pojun/egress"
-	"github.com/chu0119/pojun/intercept"
+	"github.com/langkebo/yctzpj/egress"
+	"github.com/langkebo/yctzpj/intercept"
 )
 
 // AuditEntry records one gated tool call.

@@ -25,9 +25,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/chu0119/pojun/hosttools"
-	"github.com/chu0119/pojun/proxyprobe"
-	"github.com/chu0119/pojun/selfupdate"
+	"github.com/langkebo/yctzpj/hosttools"
+	"github.com/langkebo/yctzpj/proxyprobe"
+	"github.com/langkebo/yctzpj/selfupdate"
 )
 
 // State 任务状态。

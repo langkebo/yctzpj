@@ -16,7 +16,7 @@ import (
 	"os/user"
 	"strings"
 
-	"github.com/chu0119/pojun/hosttools"
+	"github.com/langkebo/yctzpj/hosttools"
 )
 
 // PkgMgr 系统包管理器。

@@ -3,7 +3,7 @@ package report
 import (
 	"encoding/json"
 
-	"github.com/chu0119/pojun/db"
+	"github.com/langkebo/yctzpj/db"
 )
 
 // GoalLine 是报告里的一个任务目标及其达成情况（v0.6.31）。

@@ -11,8 +11,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"github.com/chu0119/pojun/db"
-	"github.com/chu0119/pojun/pricing"
+	"github.com/langkebo/yctzpj/db"
+	"github.com/langkebo/yctzpj/pricing"
 )
 
 // RunResult 是一次任务运行的可比较快照（JSON 落盘后可用于 A/B diff）。

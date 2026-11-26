@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/chu0119/pojun/agent/validators"
+	"github.com/langkebo/yctzpj/agent/validators"
 )
 
 // brandTokens 是不得出现在 **target-facing 产物** 里的平台/能力标识。
