@@ -602,6 +602,23 @@ export default function TasksPage() {
     [load],
   );
 
+  // reviveTask 是「模型不可用」角标上的一键修复。
+  const reviveTask = React.useCallback(async (id: string) => {
+    try {
+      const result = await api.reviveTask(id);
+      toast.success(
+        result.reopened_intents > 0
+          ? `任务 #${id} 已修复：模型链就绪，重开 ${result.reopened_intents} 条阻塞意图`
+          : `任务 #${id} 模型链已重置（当前状态 ${result.llm_failover_state}）`,
+      );
+    } catch (e) {
+      toast.error(`修复失败：${(e as Error).message}`);
+    } finally {
+      lastRef.current = "";
+      load();
+    }
+  }, [load]);
+
   const renameTask = React.useCallback(
     async (task: Task, name: string) => {
       try {
@@ -984,6 +1001,7 @@ export default function TasksPage() {
                       nowSec={task.status === "running" ? nowSec : 0}
                       onDelete={deleteTask}
                       onControl={controlTask}
+                      onRevive={reviveTask}
                       onRename={renameTask}
                       onTogglePinned={toggleTaskPinned}
                       onArchive={queueTaskArchive}
@@ -1057,6 +1075,7 @@ export default function TasksPage() {
                       nowSec={task.status === "running" ? nowSec : 0}
                       onDelete={deleteTask}
                       onControl={controlTask}
+                      onRevive={reviveTask}
                       onRename={renameTask}
                       onTogglePinned={toggleTaskPinned}
                       onArchive={queueTaskArchive}
@@ -1233,6 +1252,7 @@ const TaskRow = React.memo(function TaskRow({
   nowSec,
   onDelete,
   onControl,
+  onRevive,
   onRename,
   onTogglePinned,
   onArchive,
@@ -1243,6 +1263,7 @@ const TaskRow = React.memo(function TaskRow({
   nowSec: number;
   onDelete: (id: string, options: DeleteTaskOptions) => Promise<void>;
   onControl: (id: string, action: "pause" | "resume") => Promise<void>;
+  onRevive: (id: string) => Promise<void>;
   onRename: (task: Task, name: string) => Promise<void>;
   onTogglePinned: (task: Task) => Promise<void>;
   onArchive: (task: Task) => Promise<void>;
@@ -1281,7 +1302,19 @@ const TaskRow = React.memo(function TaskRow({
         {task.goal}
       </TableCell>
       <TableCell>
-        <StatusBadge domain="task" value={task.status} dot />
+        <div className="flex items-center gap-1.5">
+          <StatusBadge domain="task" value={task.status} dot />
+          {task.llm_failover_state === "chain_exhausted" ? (
+            <button
+              type="button"
+              onClick={() => onRevive(task.id)}
+              title={task.llm_failover_reason || "模型额度不足或不可用：点击重置模型链并重开被阻塞的意图"}
+              className="shrink-0 rounded border border-destructive/50 bg-destructive/10 px-1.5 py-0.5 font-medium text-[11px] text-destructive transition-colors hover:bg-destructive/20"
+            >
+              模型不可用 · 修复
+            </button>
+          ) : null}
+        </div>
       </TableCell>
       <TableCell className="text-center text-muted-foreground text-xs tabular-nums">
         {typeof task.goals_total === "number" && task.goals_total > 0 ? (
@@ -1393,6 +1426,7 @@ function TaskMobileCard({
   nowSec,
   onDelete,
   onControl,
+  onRevive,
   onRename,
   onTogglePinned,
   onArchive,
@@ -1403,6 +1437,7 @@ function TaskMobileCard({
   nowSec: number;
   onDelete: (id: string, options: DeleteTaskOptions) => Promise<void>;
   onControl: (id: string, action: "pause" | "resume") => Promise<void>;
+  onRevive: (id: string) => Promise<void>;
   onRename: (task: Task, name: string) => Promise<void>;
   onTogglePinned: (task: Task) => Promise<void>;
   onArchive: (task: Task) => Promise<void>;

@@ -412,6 +412,12 @@ export const api = {
   deleteTask: (id: string, options: DeleteTaskOptions) => del<DeleteTaskResult>(`/tasks/${id}`, options),
   controlTask: (id: string, action: "pause" | "resume") =>
     post<{ id: string; paused: boolean; queued: boolean; status: string }>(`/tasks/${id}/control`, { action }),
+  // reviveTask：模型链耗尽（402/额度不足）后的一键修复。
+  reviveTask: (id: string) =>
+    post<{ ok: boolean; id: string; llm_failover_state: string; reopened_intents: number; status: string }>(
+      `/tasks/${id}/revive`,
+      {},
+    ),
   setTaskAutopilot: (id: string, enabled: boolean, resume: boolean) =>
     post<{ ok: boolean; autopilot: boolean; resumed: boolean; status: string }>(`/tasks/${id}/autopilot`, { enabled, resume }),
   controlTasksBatch: (taskIds: string[], action: "pause" | "resume") =>
