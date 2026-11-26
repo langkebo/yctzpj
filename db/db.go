@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"net/url"
 	"strings"
 	"time"
@@ -341,11 +342,14 @@ ON CONFLICT (name) DO NOTHING`,
 	if err := d.seedDefaultAssetInterceptRules(); err != nil {
 		return fmt.Errorf("seed asset intercept rules: %w", err)
 	}
+	if err := d.migrateAssetInterceptSuffixKind(); err != nil {
+		return fmt.Errorf("migrate asset intercept suffix kind: %w", err)
+	}
 	return nil
 }
 
 // seedDefaultAssetInterceptRules inserts the built-in asset blocklist (fuzzy
-// domain matches for government / education sites) once on first startup. Gated
+// suffix-domain matches for government / education sites) once on first startup. Gated
 // by a settings flag so a user's later disable/delete is never resurrected on
 // restart — same policy as the intercept-rule seed.
 func (d *DB) seedDefaultAssetInterceptRules() error {
@@ -357,10 +361,10 @@ func (d *DB) seedDefaultAssetInterceptRules() error {
 		pattern string
 		note    string
 	}{
-		{"fuzzy_domain", ".gov", "[内置] 政府网站 (.gov)"},
-		{"fuzzy_domain", ".gov.cn", "[内置] 政府网站 (.gov.cn)"},
-		{"fuzzy_domain", ".edu", "[内置] 教育网站 (.edu)"},
-		{"fuzzy_domain", ".edu.cn", "[内置] 教育网站 (.edu.cn)"},
+		{"suffix_domain", ".gov", "[内置] 政府网站 (.gov)"},
+		{"suffix_domain", ".gov.cn", "[内置] 政府网站 (.gov.cn)"},
+		{"suffix_domain", ".edu", "[内置] 教育网站 (.edu)"},
+		{"suffix_domain", ".edu.cn", "[内置] 教育网站 (.edu.cn)"},
 	}
 	for _, r := range rules {
 		if _, err := d.Exec(`
@@ -372,6 +376,69 @@ ON CONFLICT DO NOTHING`, r.kind, r.pattern, r.note); err != nil {
 	}
 	return d.SetSetting("asset_intercept_default_rules_v1", "done")
 }
+// migrateAssetInterceptSuffixKind 把内建 gov/edu 规则从「子串匹配」升级成
+// 「后缀匹配」，并把 kind 的 CHECK 放开到允许 suffix_domain。
+//
+// 为什么必须迁移：fuzzy_domain 是 strings.Contains，`.gov` 会把 api.govtest.cn、
+// cdn.gov-cdn.net 一起挡掉（L0 实测的误伤）。后缀匹配只认「等于该域」或
+// 「以 .该域 结尾」，所以既挡住真政府站、又放过名字里恰好含 gov 的普通域名。
+//
+// 只动 builtin=true 且 pattern 属于 gov/gov.cn/edu/edu.cn 的行，**保留 enabled
+// 与 note**：用户此前把这些规则关掉了，迁移不能把它们重新打开。
+// 用 settings 门控只跑一次（每次启动都 DROP/ADD 约束会短暂锁表，没必要）。
+//
+// 两张表都要改：全局 asset_intercept_rules 与任务级 task_intercept_rules 是
+// 同构的 kind 枚举，只改一张的话，任务详情里选「域名(后缀)」会被约束拒绝。
+func (d *DB) migrateAssetInterceptSuffixKind() error {
+	if v, _, _ := d.GetSetting("asset_intercept_suffix_kind_v1"); v == "done" {
+		return nil
+	}
+	// 1) 放开两张表的 CHECK。
+	//
+	// 约束名不能靠猜：PG 默认名是 <table>_<column>_check，但历史库可能因为
+	// 重建表/手工改过而不同，按名字 DROP IF EXISTS 一旦没命中，ADD 会成功而
+	// **旧约束仍在**——表现就是「UI 里能选，一保存就报 kind 约束错误」。
+	// 所以这里按「定义里含 fuzzy_domain 的 check 约束」动态找到并删除。
+	for _, table := range []string{"asset_intercept_rules", "task_intercept_rules"} {
+		if _, err := d.Exec(`
+DO $$
+DECLARE c record;
+BEGIN
+  FOR c IN
+    SELECT conname FROM pg_constraint
+     WHERE conrelid = '` + table + `'::regclass
+       AND contype = 'c'
+       AND pg_get_constraintdef(oid) LIKE '%fuzzy_domain%'
+  LOOP
+    EXECUTE format('ALTER TABLE ` + table + ` DROP CONSTRAINT %I', c.conname);
+  END LOOP;
+END $$`); err != nil {
+			return fmt.Errorf("drop %s kind check: %w", table, err)
+		}
+		if _, err := d.Exec(`
+ALTER TABLE ` + table + ` ADD CONSTRAINT ` + table + `_kind_check CHECK (kind IN (
+    'exact_domain', 'exact_ip', 'exact_url',
+    'fuzzy_domain', 'fuzzy_ip', 'fuzzy_url',
+    'suffix_domain',
+    'cidr'))`); err != nil {
+			return fmt.Errorf("add %s kind check: %w", table, err)
+		}
+	}
+	// 2) 内建 gov/edu 规则换成 suffix_domain。btrim('.') 让 ".gov" 与 "gov" 都能命中。
+	res, err := d.Exec(`UPDATE asset_intercept_rules
+	   SET kind = 'suffix_domain'
+	 WHERE builtin = true
+	   AND kind = 'fuzzy_domain'
+	   AND btrim(lower(pattern), '.') IN ('gov', 'gov.cn', 'edu', 'edu.cn')`)
+	if err != nil {
+		return fmt.Errorf("upgrade builtin rules: %w", err)
+	}
+	if n, _ := res.RowsAffected(); n > 0 {
+		log.Printf("[asset-intercept] %d 条内建 gov/edu 规则已从子串匹配升级为后缀匹配（误伤 api.govtest.cn 的问题因此消失）", n)
+	}
+	return d.SetSetting("asset_intercept_suffix_kind_v1", "done")
+}
+
 
 // builtinSkillVisibility maps a shipped skill's directory name → the built-in
 // agent keys that should see it by default. The skill FILES themselves live on the

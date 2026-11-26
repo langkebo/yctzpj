@@ -127,3 +127,68 @@ func TestAssetInterceptCandidates(t *testing.T) {
 		t.Fatalf("URL 中的 IP 应被 CIDR 命中, ips=%v rule=%+v", ips, r)
 	}
 }
+
+// 后缀匹配的边界：这是 P3 的核心 —— fuzzy_domain 是 strings.Contains，
+// 会把「名字里恰好含 gov/edu」的普通域名一起挡掉；suffix_domain 只认
+// 「等于该域」或「以 .该域 结尾」。
+func TestSuffixDomainBoundary(t *testing.T) {
+	govRule := rule("suffix_domain", ".gov", true)
+	cnRule := rule("suffix_domain", ".gov.cn", true)
+	eduRule := rule("suffix_domain", ".edu", true)
+	eduCnRule := rule("suffix_domain", ".edu.cn", true)
+
+	hit := func(r AssetInterceptRule, domain string) bool {
+		_, _, ok := MatchAssetInterceptRules([]AssetInterceptRule{r}, []string{domain}, nil, nil)
+		return ok
+	}
+
+	cases := []struct {
+		name   string
+		rule   AssetInterceptRule
+		domain string
+		want   bool
+	}{
+		// 真政府/教育站必须挡住
+		{"gov 顶级域", govRule, "xxx.gov", true},
+		// 后缀语义的**代价**：.gov 不再覆盖 gov.uk/gov.au 这类「二级后缀」——
+		// 旧子串匹配顺带命中了它们。要挡这些要单独加 suffix_domain: gov.uk。
+		{"gov.uk 不再被 .gov 覆盖", govRule, "xxx.gov.uk", false},
+		{"gov.uk 需要自己的规则", rule("suffix_domain", "gov.uk", true), "xxx.gov.uk", true},
+		{"多级子域", govRule, "a.b.xxx.gov", true},
+		{"gov.cn 子域", cnRule, "www.xxx.gov.cn", true},
+		{"gov.cn 本身", cnRule, "xxx.gov.cn", true},
+		{"edu 顶级域", eduRule, "mit.edu", true},
+		{"edu.cn 子域", eduCnRule, "www.xxx.edu.cn", true},
+
+		// 这些是之前被误伤的普通域名，后缀匹配必须放过
+		{"govtest.cn 不该挡", govRule, "api.govtest.cn", false},
+		{"gov-cdn.net 不该挡", govRule, "cdn.gov-cdn.net", false},
+		{"mygov.com 不该挡", govRule, "mygov.com", false},
+		{"edu-portal.cn 不该挡", eduRule, "my.edu-portal.cn", false},
+		{"myedu.org 不该挡", eduRule, "portal.myedu.org", false},
+		{"gov 前缀的普通域", govRule, "gov.example.com", false},
+
+		// 后缀必须落在标签边界上，不是字符串尾巴
+		{"gov 后缀但不是标签边界", govRule, "notgov", false},
+		{"edu 在中间", eduRule, "edu.example.com", false},
+	}
+	for _, c := range cases {
+		if got := hit(c.rule, c.domain); got != c.want {
+			t.Errorf("%s: rule=%s/%s domain=%s 命中=%v 期望 %v",
+				c.name, c.rule.Kind, c.rule.Pattern, c.domain, got, c.want)
+		}
+	}
+
+	// 大小写与尾点归一
+	if !hit(govRule, "WWW.XXX.GOV.") {
+		t.Error("大写与尾点应归一后命中")
+	}
+	// pattern 写成 "gov"（无前导点）与 ".gov" 等价
+	if !hit(rule("suffix_domain", "gov", true), "xxx.gov") {
+		t.Error("pattern 无前导点时应等价")
+	}
+	// 空 pattern 不命中，不能因为 Trim 后为空就放行所有域名
+	if hit(rule("suffix_domain", " . ", true), "xxx.gov") {
+		t.Error("空/只有点的 pattern 不该命中")
+	}
+}

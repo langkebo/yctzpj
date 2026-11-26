@@ -22,6 +22,8 @@ func AssetInterceptKindLabel(kind string) string {
 		return "URL(全等)"
 	case "fuzzy_domain":
 		return "域名(模糊)"
+	case "suffix_domain":
+		return "域名(后缀)"
 	case "fuzzy_ip":
 		return "IP(模糊)"
 	case "fuzzy_url":
@@ -70,6 +72,28 @@ func matchOne(r AssetInterceptRule, domains, ips, urls []string) (string, bool) 
 		lp := strings.ToLower(p)
 		for _, d := range domains {
 			if d != "" && strings.Contains(strings.ToLower(d), lp) {
+				return d, true
+			}
+		}
+	case "suffix_domain":
+		// 后缀匹配：命中「正好等于该域」或「以 .该域 结尾」。
+		//
+		// 与 fuzzy_domain（strings.Contains）的区别是**边界**：`gov` 命中
+		// xxx.gov，但**不**命中 api.govtest.cn、cdn.gov-cdn.net、mygov.com。
+		// 子串匹配把这三类都当成政府站，是 L0 实测到的误伤。
+		//
+		// 两侧都去掉尾点并按小写比较；pattern 允许写成 ".gov"（沿用旧表写法）
+		// 或 "gov"，效果一致。
+		lp := strings.ToLower(strings.Trim(strings.TrimSpace(p), "."))
+		if lp == "" {
+			return "", false
+		}
+		for _, d := range domains {
+			ld := strings.ToLower(strings.Trim(strings.TrimSpace(d), "."))
+			if ld == "" {
+				continue
+			}
+			if ld == lp || strings.HasSuffix(ld, "."+lp) {
 				return d, true
 			}
 		}

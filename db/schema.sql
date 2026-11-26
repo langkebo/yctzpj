@@ -1437,9 +1437,10 @@ ALTER TABLE side_question_requests ADD COLUMN IF NOT EXISTS context_info JSONB N
 -- 独立于 §K 命令拦截(intercept_rules)：intercept_rules 匹配工具名/入参文本，
 -- 这张表匹配「目标资产」——全等/模糊的域名·IP·URL 以及 CIDR 网段。
 -- 仅存规则；具体的匹配/拦截逻辑在别处实现。
--- kind 七种：
+-- kind 八种：
 --   exact_domain / exact_ip / exact_url  —— 全等匹配
---   fuzzy_domain / fuzzy_ip / fuzzy_url  —— 模糊匹配
+--   fuzzy_domain / fuzzy_ip / fuzzy_url  —— 子串（模糊）匹配
+--   suffix_domain                        —— 域名后缀匹配（等于该域或以 .该域 结尾）
 --   cidr                                 —— CIDR 网段
 -- =====================================================================
 CREATE TABLE IF NOT EXISTS asset_intercept_rules (
@@ -1448,6 +1449,7 @@ CREATE TABLE IF NOT EXISTS asset_intercept_rules (
     kind        TEXT NOT NULL CHECK (kind IN (
                     'exact_domain', 'exact_ip', 'exact_url',
                     'fuzzy_domain', 'fuzzy_ip', 'fuzzy_url',
+                    'suffix_domain',
                     'cidr')),
     pattern     TEXT NOT NULL,
     note        TEXT NOT NULL DEFAULT '',
@@ -1476,6 +1478,7 @@ CREATE TABLE IF NOT EXISTS task_intercept_rules (
     kind        TEXT NOT NULL CHECK (kind IN (
                     'exact_domain', 'exact_ip', 'exact_url',
                     'fuzzy_domain', 'fuzzy_ip', 'fuzzy_url',
+                    'suffix_domain',
                     'cidr')),
     pattern     TEXT NOT NULL,
     note        TEXT NOT NULL DEFAULT '',
