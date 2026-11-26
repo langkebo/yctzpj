@@ -439,7 +439,11 @@ type UsageModelRow struct {
 	Model        string `json:"model"`
 	InputTokens  int    `json:"input_tokens"`
 	OutputTokens int    `json:"output_tokens"`
-	Calls        int    `json:"calls"`
+	// CacheReadTokens / CacheWriteTokens 单独统计：缓存命中与缓存写入的单价和普通
+	// 输入不同（命中通常 1/10，写入通常 1.25 倍）。只按 input 算成本会失真。
+	CacheReadTokens  int `json:"cache_read_tokens"`
+	CacheWriteTokens int `json:"cache_write_tokens"`
+	Calls            int `json:"calls"`
 }
 
 // UsageByModel returns per-(profile, model) lifetime token totals. Only the
@@ -448,10 +452,11 @@ type UsageModelRow struct {
 func (d *DB) UsageByModel() ([]UsageModelRow, error) {
 	rows, err := d.Query(`
 SELECT COALESCE(profile_name,'') AS profile_name, COALESCE(model,'') AS model,
-       COALESCE(SUM(input_tokens),0), COALESCE(SUM(output_tokens),0), COUNT(*)
+       COALESCE(SUM(input_tokens),0), COALESCE(SUM(output_tokens),0),
+       COALESCE(SUM(cache_read),0), COALESCE(SUM(cache_write),0), COUNT(*)
 FROM llm_usage
 GROUP BY profile_name, model
-ORDER BY SUM(input_tokens)+SUM(output_tokens) DESC`)
+ORDER BY SUM(input_tokens+cache_read+cache_write)+SUM(output_tokens) DESC`)
 	if err != nil {
 		return nil, err
 	}
@@ -459,7 +464,8 @@ ORDER BY SUM(input_tokens)+SUM(output_tokens) DESC`)
 	out := []UsageModelRow{}
 	for rows.Next() {
 		var r UsageModelRow
-		if err := rows.Scan(&r.ProfileName, &r.Model, &r.InputTokens, &r.OutputTokens, &r.Calls); err != nil {
+		if err := rows.Scan(&r.ProfileName, &r.Model, &r.InputTokens, &r.OutputTokens,
+			&r.CacheReadTokens, &r.CacheWriteTokens, &r.Calls); err != nil {
 			return nil, err
 		}
 		out = append(out, r)
@@ -489,10 +495,11 @@ FROM llm_usage WHERE task_id=$1`, taskID).Scan(&u.Calls, &u.InputTokens, &u.Outp
 func (d *DB) UsageModelsByTask(taskID string) ([]UsageModelRow, error) {
 	rows, err := d.Query(`
 SELECT COALESCE(profile_name,'') AS profile_name, COALESCE(model,'') AS model,
-       COALESCE(SUM(input_tokens),0), COALESCE(SUM(output_tokens),0), COUNT(*)
+       COALESCE(SUM(input_tokens),0), COALESCE(SUM(output_tokens),0),
+       COALESCE(SUM(cache_read),0), COALESCE(SUM(cache_write),0), COUNT(*)
 FROM llm_usage WHERE task_id=$1
 GROUP BY profile_name, model
-ORDER BY SUM(input_tokens)+SUM(output_tokens) DESC`, taskID)
+ORDER BY SUM(input_tokens+cache_read+cache_write)+SUM(output_tokens) DESC`, taskID)
 	if err != nil {
 		return nil, err
 	}
@@ -500,7 +507,8 @@ ORDER BY SUM(input_tokens)+SUM(output_tokens) DESC`, taskID)
 	out := []UsageModelRow{}
 	for rows.Next() {
 		var r UsageModelRow
-		if err := rows.Scan(&r.ProfileName, &r.Model, &r.InputTokens, &r.OutputTokens, &r.Calls); err != nil {
+		if err := rows.Scan(&r.ProfileName, &r.Model, &r.InputTokens, &r.OutputTokens,
+			&r.CacheReadTokens, &r.CacheWriteTokens, &r.Calls); err != nil {
 			return nil, err
 		}
 		out = append(out, r)

@@ -625,6 +625,8 @@ func NewManager(dir, proxyAddr string) (*Manager, error) {
 	m.wireEgressThrottle()
 	// 无增量收尾参数（idle_stop_*）：长扫描期间按倍数放宽阈值
 	m.wireIdleStopConfig()
+	// 成本估算的价目来源（llm_price_overrides / 缓存系数 / 结算币种）
+	m.wirePriceBook()
 	if proxyAddr != "" {
 		tr, err := traffic.Open(filepath.Join(dir, "traffic"), proxyAddr)
 		if err != nil {

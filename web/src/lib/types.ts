@@ -1084,8 +1084,32 @@ export interface TaskCredentialInput {
 // 单任务成本估算（GET /api/tokens/cost?task=）。金额按内置参考价换算，
 // 仅用于相对对比；unpriced_models 非空说明有模型不在定价表，成本被低估。
 export interface TaskCostEstimate {
-  task: { task_id: string; calls: number; input_tokens: number; output_tokens: number };
+  task: {
+    task_id: string;
+    calls: number;
+    input_tokens: number;
+    output_tokens: number;
+    cache_read_tokens?: number;
+    cache_write_tokens?: number;
+  };
   cost_usd: number;
+  /** 结算币种下的金额（currency=CNY 时按汇率换算；USD 时与 cost_usd 相同）。 */
+  cost_local?: number;
+  currency?: string;
+  currency_symbol?: string;
+  usd_cny?: number;
+  by_model?: Array<{
+    model: string;
+    profile_name: string;
+    calls: number;
+    input_tokens: number;
+    output_tokens: number;
+    cache_read_tokens: number;
+    cache_write_tokens: number;
+    cost_usd: number;
+    cost_local: number;
+    priced: boolean;
+  }>;
   unpriced_models: string[];
   pricing_note: string;
 }

@@ -1738,10 +1738,15 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                       cache={taskTokens.cache_read_tokens}
                       output={taskTokens.output_tokens}
                     />
-                    {taskCost && Number.isFinite(taskCost.cost_usd) && taskCost.cost_usd > 0 ? (
+                    {taskCost &&
+                    Number.isFinite(taskCost.cost_local ?? taskCost.cost_usd) &&
+                    (taskCost.cost_local ?? taskCost.cost_usd) > 0 ? (
                       <>
                         <span>·</span>
-                        <span>≈${(taskCost.cost_usd ?? 0).toFixed(2)}</span>
+                        <span>
+                          ≈{taskCost.currency_symbol ?? "$"}
+                          {(taskCost.cost_local ?? taskCost.cost_usd).toFixed(2)}
+                        </span>
                       </>
                     ) : null}
                   </div>
@@ -1753,7 +1758,12 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                   {taskCost ? (
                     <>
                       <br />
-                      成本 ≈ ${Number(taskCost.cost_usd ?? 0).toFixed(2)}（{taskCost.pricing_note}）
+                      成本 ≈ {taskCost.currency_symbol ?? "$"}
+                      {Number(taskCost.cost_local ?? taskCost.cost_usd ?? 0).toFixed(2)}
+                      {taskCost.currency === "CNY" && taskCost.cost_usd
+                        ? `（按 ${Number(taskCost.usd_cny ?? 0).toFixed(2)} 折算，原 $${Number(taskCost.cost_usd).toFixed(2)}）`
+                        : ""}
+                      （{taskCost.pricing_note}）
                       {(taskCost.unpriced_models?.length ?? 0) > 0
                         ? ` 未定价模型：${taskCost.unpriced_models.join("、")}（成本被低估）`
                         : ""}
