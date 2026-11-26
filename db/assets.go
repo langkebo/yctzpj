@@ -262,6 +262,9 @@ func (s *AssetStore) UpsertRootDomain(req UpsertRootDomainReq) (int64, error) {
 			return scoped.UpsertRootDomain(req)
 		})
 	}
+	if err := s.gateOne(req.TaskID, req.Domain, "", ""); err != nil {
+		return 0, err
+	}
 	companyID, err := s.resolveCompanyWithICP(domain, "", req.ICP)
 	if err != nil {
 		return 0, err
@@ -346,6 +349,9 @@ func (s *AssetStore) UpsertIP(req UpsertIPReq) (int64, error) {
 		return s.withCompanyScopeMutation(func(scoped *AssetStore) (int64, error) {
 			return scoped.UpsertIP(req)
 		})
+	}
+	if err := s.gateAssetCandidates(req.TaskID, req.BoundDomains, []string{req.IP}, nil); err != nil {
+		return 0, err
 	}
 	cseg := calcCSegment(req.IP)
 	companyID, err := s.resolveCompanyWithICP("", req.IP, "")
@@ -459,6 +465,9 @@ func (s *AssetStore) UpsertSubdomain(req UpsertSubdomainReq) (id int64, err erro
 		return s.withCompanyScopeMutation(func(scoped *AssetStore) (int64, error) {
 			return scoped.UpsertSubdomain(req)
 		})
+	}
+	if err := s.gateOne(req.TaskID, req.Domain, "", ""); err != nil {
+		return 0, err
 	}
 
 	rootDomain, _ := RootDomain(domain)
@@ -692,6 +701,9 @@ func (s *AssetStore) UpsertHTTPService(req UpsertHTTPServiceReq) (int64, error) 
 			return scoped.UpsertHTTPService(req)
 		})
 	}
+	if err := s.gateOne(req.TaskID, "", req.IP, req.URL); err != nil {
+		return 0, err
+	}
 	normURL := normalizeURL(req.URL)
 	domain, port, serviceName := parseURL(normURL)
 	rootDomain, _ := RootDomain(domain)
@@ -836,6 +848,9 @@ func (s *AssetStore) UpsertOtherService(req UpsertOtherServiceReq) (int64, error
 			return scoped.UpsertOtherService(req)
 		})
 	}
+	if err := s.gateOne(req.TaskID, req.Domain, req.IP, ""); err != nil {
+		return 0, err
+	}
 	// normalize service_name (lowercase) so the (domain,ip,port,service_name)
 	// dedup key doesn't split "SSH" and "ssh" into separate rows.
 	serviceName := strings.ToLower(strings.TrimSpace(req.ServiceName))
@@ -975,6 +990,9 @@ func (s *AssetStore) UpsertEndpoint(req UpsertEndpointReq) (int64, error) {
 		return s.withCompanyScopeMutation(func(scoped *AssetStore) (int64, error) {
 			return scoped.UpsertEndpoint(req)
 		})
+	}
+	if err := s.gateOne(req.TaskID, "", req.IP, req.URL); err != nil {
+		return 0, err
 	}
 	method := strings.ToUpper(req.Method)
 	normURL := normalizeURL(req.URL)

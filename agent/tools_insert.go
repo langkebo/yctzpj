@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"net/url"
@@ -248,28 +249,7 @@ func (t *ToolSet) insertAssets() actool.CoreTool {
 			var results []result
 			var errs []errEntry
 
-			// 资产闸门规则一次性载入；读取失败则跳过判定（不阻断插入）。
-			// 拦截规则 = 全局 ∪ 任务级 block；允许规则 = 任务级 allow。
-			blockRules, _ := t.as.ListAssetInterceptRules()
-			var allowRules []db.AssetInterceptRule
-			if t.taskID > 0 {
-				if tb, ta, err := t.as.TaskInterceptRulesSplit(t.taskID); err == nil {
-					blockRules = append(blockRules, tb...)
-					allowRules = ta
-				}
-			}
-
 			for i, item := range a.Assets {
-				// 资产闸门：先拦截后允许，被拒的资产禁止插入（跳过 Upsert 及后续副作用）。
-				domains, ips, urls := assetInterceptCandidates(item)
-				if d := db.EvaluateAssetGate(blockRules, allowRules, domains, ips, urls); !d.Allowed {
-					errs = append(errs, errEntry{
-						Index: i,
-						Error: fmt.Sprintf("资产 %s %s，已禁止插入", assetInputLabel(item), d.Reason),
-					})
-					continue
-				}
-
 				typ := strings.TrimSpace(item.Type)
 				var id int64
 				var err error
@@ -371,7 +351,14 @@ func (t *ToolSet) insertAssets() actool.CoreTool {
 				}
 
 				if err != nil {
-					errs = append(errs, errEntry{Index: i, Error: err.Error()})
+					// 闸门已下沉到 db.AssetStore.Upsert*（覆盖 seed/enrich/API/scope 等全部入口），
+					// 这里只负责把 ErrAssetIntercepted 还原成对模型更可读的文案。
+					msg := err.Error()
+					if errors.Is(err, db.ErrAssetIntercepted) {
+						reason := strings.TrimPrefix(strings.TrimPrefix(msg, db.ErrAssetIntercepted.Error()), ": ")
+						msg = fmt.Sprintf("资产 %s %s，已禁止插入", assetInputLabel(item), reason)
+					}
+					errs = append(errs, errEntry{Index: i, Error: msg})
 					continue
 				}
 				results = append(results, result{Index: i, ID: id, Type: typ})

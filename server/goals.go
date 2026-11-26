@@ -27,11 +27,21 @@ type goalSpec struct {
 //     分解完再 engine.Run —— 引擎在 goal 节点就绪后才启动,避免 planner 抢在 goal 之前跑的竞态。
 //
 // 异步(goroutine)所以调用方立即返回,两条路径行为一致:秒建任务、后台拆目标。
-func (s *Server) launchTask(t *Task, seedText string, seedFirstIntent bool) {
+func (s *Server) launchTask(t *Task, seedText string, seedFirstIntent bool, seedAssets ...bool) {
+	// seedAssets 是可变参数：旧调用方（含 spawn_task）不传时按"要 seed"处理，
+	// 避免给所有调用点强制加参数。
+	doSeed := true
+	if len(seedAssets) > 0 {
+		doSeed = seedAssets[0]
+	}
 	if !s.engine.beginTaskOperation(t.ID) {
 		return
 	}
-	s.seed(t, seedText)
+	if doSeed {
+		s.seed(t, seedText)
+	} else {
+		log.Printf("[seed] task %s: seed_assets=false，跳过按描述自动登记资产", t.ID)
+	}
 	if seedFirstIntent {
 		s.seedFirstIntent(t)
 	}
