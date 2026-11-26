@@ -38,9 +38,15 @@ const httpProbeScript = `#!/usr/bin/env bash
 #   url/status/bytes/time_ms/title/server/content_type/redirect/curl_exit/curl_error/transport_error
 # status=000 表示 curl 没拿到响应（超时/连不上/被限速），**它不是 HTTP 状态码**，
 # 不能当作 404 或「端点不存在」。此时看 curl_exit / curl_error / transport_error。
+# 可选 --ua <value>：只覆盖 User-Agent，其余行为不变。
+ua_args=()
+if [ "$1" = "--ua" ] && [ $# -ge 2 ]; then
+  ua_args=(-A "$2")
+  shift 2
+fi
 for u in "$@"; do
   f=$(mktemp); h=$(mktemp)
-  out=$(curl -sS -k -L --max-time 10 -w '%{http_code} %{time_total}' -o "$f" -D "$h" "$u" 2>/dev/null)
+  out=$(curl -sS -k -L --max-time 10 "${ua_args[@]}" -w '%{http_code} %{time_total}' -o "$f" -D "$h" "$u" 2>/dev/null)
   rc=$?
   code=${out%% *}; tt=${out##* }
   bytes=$(wc -c < "$f" | tr -d ' ')
