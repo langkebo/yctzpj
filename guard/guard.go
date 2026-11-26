@@ -17,6 +17,7 @@ import (
 
 	"github.com/Autumn-27/norma/hook"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/chu0119/pojun/egress"
 	"github.com/chu0119/pojun/intercept"
 )
 
@@ -120,10 +121,54 @@ func (g *Guard) preToolUse(ctx context.Context, ev hook.Event) hook.Result {
 	// 审计只留一条：被拦截的调用由 block() 记 "block"，这里不再先记 "allow"，
 	// 否则同一次调用在审计里既像放行又像拦截，复盘时无法区分。
 	res := g.applyIntercept(ctx, ev)
-	if res.Decision != "block" {
-		g.record(ev.ToolName, "allow", "", cmd)
+	if res.Decision == "block" {
+		return res
 	}
+	// 出口节流：按 host 的令牌桶把这次调用推迟到额度允许的时刻，冷却中的 host
+	// 直接挡住并说明原因。放在拦截规则之后 —— 被规则拦下的调用根本不会发出请求，
+	// 不该占额度；也放在审计 record 之前，这样「被节流挡下」只记一条 block。
+	if pace := g.paceEgress(ctx, ev); pace.Decision == "block" {
+		return pace
+	}
+	g.record(ev.ToolName, "allow", "", cmd)
 	return res
+}
+
+// paceEgress 在 PreToolUse 里对出网调用做按 host 限速。返回 Decision=block 表示
+// 本次调用被平台压住（不是目标在拦），Message 已写成模型能直接照做的指引。
+func (g *Guard) paceEgress(ctx context.Context, ev hook.Event) hook.Result {
+	hits := egress.HitsForTool(ev.ToolName, ev.Input)
+	if len(hits) == 0 {
+		return hook.Result{}
+	}
+	dec := egress.DefaultLimiter().Acquire(ctx, hits)
+	if !dec.Blocked() {
+		return hook.Result{}
+	}
+	// 走 block() 统一记审计：Reason 里已带 host 与冷却剩余，复盘时能看出是哪一站在冷却。
+	// 累计次数在 egress.Limiter 里（GET /api/egress/status 的 global.blocked），不在这里重复记。
+	return g.block(ev.ToolName, dec.BlockMessage, "")
+}
+
+// reTransportFail 命中「传输层没完成且原因是超时」的信号。
+//
+// 刻意只认超时/收包失败，**不认**裸的 status=000：000 也包含 connect_refused
+// （端口关闭）—— 那是目标给出的合法否定答案，不是限速。把它算进冷却，
+// 会让「扫到一个没开的端口」变成「这个 host 被冷却 60 秒」，全站探测直接停摆。
+// 同理不匹配 403/429/WAF 文案：那些是应用层回答。
+var reTransportFail = regexp.MustCompile(`(?i)(curl:\s*\(\s*(28|56)\s*\)|"curl_exit"\s*:\s*"?(28|56)|"curl_error"\s*:\s*"?(timeout|recv_error)|(?:exit|exit_code|exitcode|rc)\s*[=:]\s*(28|56)\b|operation timed out|i/o timeout|context deadline exceeded|timeout was reached|连接超时|请求超时)`)
+
+// observeEgress 在 PostToolUse 里把这次调用的结果反馈给节流器：连续超时就冷却该 host。
+func (g *Guard) observeEgress(ev hook.Event) {
+	hits := egress.HitsForTool(ev.ToolName, ev.Input)
+	if len(hits) == 0 {
+		return
+	}
+	// 被平台自己挡下的调用不含任何目标响应，不能拿来判定「目标超时」。
+	if strings.Contains(string(ev.Result), "Blocked by hook") {
+		return
+	}
+	egress.DefaultLimiter().Observe(hits, !reTransportFail.Match(ev.Result))
 }
 
 // applyIntercept evaluates user-configured intercept rules against the tool call.
@@ -218,6 +263,7 @@ var reBlocked = regexp.MustCompile(`(?i)\b(403|forbidden|waf|blocked|rate.?limit
 // of giving up at a WAF.
 func (g *Guard) postToolUse(_ context.Context, ev hook.Event) hook.Result {
 	ev = unwrapDeferredEvent(ev)
+	g.observeEgress(ev)
 	if ev.ToolName != "Bash" {
 		return hook.Result{}
 	}

@@ -621,6 +621,8 @@ func NewManager(dir, proxyAddr string) (*Manager, error) {
 	}
 	mihomoMgr := mihomo.New(dir)
 	m := &Manager{dir: dir, pg: pg, assets: pg.Assets(), tasks: map[string]*Task{}, interceptor: intercept.New(pg), mihomo: mihomoMgr}
+	// 出口节流参数从 settings 表取（egress_rps/egress_burst/...，省略即出厂值）
+	m.wireEgressThrottle()
 	if proxyAddr != "" {
 		tr, err := traffic.Open(filepath.Join(dir, "traffic"), proxyAddr)
 		if err != nil {

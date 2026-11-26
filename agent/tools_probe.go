@@ -34,22 +34,20 @@ import (
 const probeScriptName = "probe.sh"
 
 const httpProbeScript = `#!/usr/bin/env bash
-# probe: 对每个 URL 输出一行紧凑 JSON（url/status/bytes/time_ms/title/server/content_type/redirect）
-# 可选 --ua <value>：只覆盖 User-Agent，其余行为不变。
-ua_args=()
-if [ "$1" = "--ua" ] && [ $# -ge 2 ]; then
-  ua_args=(-A "$2")
-  shift 2
-fi
+# probe: 对每个 URL 输出一行紧凑 JSON
+#   url/status/bytes/time_ms/title/server/content_type/redirect/curl_exit/curl_error/transport_error
+# status=000 表示 curl 没拿到响应（超时/连不上/被限速），**它不是 HTTP 状态码**，
+# 不能当作 404 或「端点不存在」。此时看 curl_exit / curl_error / transport_error。
 for u in "$@"; do
   f=$(mktemp); h=$(mktemp)
-  out=$(curl -sS -k -L --max-time 10 "${ua_args[@]}" -w '%{http_code} %{time_total}' -o "$f" -D "$h" "$u" 2>/dev/null)
+  out=$(curl -sS -k -L --max-time 10 -w '%{http_code} %{time_total}' -o "$f" -D "$h" "$u" 2>/dev/null)
+  rc=$?
   code=${out%% *}; tt=${out##* }
   bytes=$(wc -c < "$f" | tr -d ' ')
   ms=$(awk -v t="$tt" 'BEGIN{printf "%d", t*1000}')
-  python3 - "$u" "${code:-000}" "${bytes:-0}" "${ms:-0}" "$f" "$h" <<'PYEOF'
+  python3 - "$u" "${code:-000}" "${bytes:-0}" "${ms:-0}" "$f" "$h" "${rc:-0}" <<'PYEOF'
 import sys, json, re
-u, code, bs, ms, body, hdr = sys.argv[1:7]
+u, code, bs, ms, body, hdr, rc = sys.argv[1:8]
 title = srv = ct = loc = ""
 try:
     s = open(body, 'rb').read(65536).decode('utf-8', 'replace')
@@ -71,9 +69,21 @@ try:
                 loc = k[1].strip()[:200]
 except Exception:
     pass
-print(json.dumps({"url": u, "status": code, "bytes": int(bs) if bs.isdigit() else 0,
-                  "time_ms": int(ms) if ms.isdigit() else 0, "title": title, "server": srv,
-                  "content_type": ct, "redirect": loc}, ensure_ascii=False))
+ERR = {'6': 'dns', '7': 'connect_refused', '28': 'timeout', '35': 'tls',
+       '52': 'empty_reply', '56': 'recv_error', '60': 'cert'}
+transport = (code == '000')
+err = ERR.get(str(rc), '')
+row = {"url": u, "status": code, "bytes": int(bs) if bs.isdigit() else 0,
+       "time_ms": int(ms) if ms.isdigit() else 0, "title": title, "server": srv,
+       "content_type": ct, "redirect": loc,
+       "curl_exit": int(rc) if str(rc).lstrip('-').isdigit() else 0,
+       "curl_error": err,
+       "transport_error": transport}
+if transport:
+    row["hint"] = ("status=000 = 请求没完成（" + (err or 'unknown') +
+                   "），不是 HTTP 状态码：不能写成 404/端点不存在/WAF 拦截。"
+                   "换出口或等平台节流冷却后重测再下结论。")
+print(json.dumps(row, ensure_ascii=False))
 PYEOF
   rm -f "$f" "$h"
 done
