@@ -230,7 +230,7 @@ func (l *Limiter) Acquire(ctx context.Context, hits []Hit) Decision {
 				l.noteBlocked()
 				out.Cooling = true
 				out.BlockMessage = fmt.Sprintf(
-					"【POJUN 平台·出口节流】目标主机 %s 正处于限速冷却，还需 %.0f 秒。\n"+
+					"【出口节流】目标主机 %s 正处于限速冷却，还需 %.0f 秒。\n"+
 						"这不是目标返回的拦截，是本平台怕对端按源 IP 把你打进限速而暂时压住对它的请求"+
 						"（它此前已连续 %d 次超时/000）。\n"+
 						"现在先做别的：换其它 host、把已取到的数据落盘整理，或改走代理池换出口；"+
@@ -250,7 +250,7 @@ func (l *Limiter) Acquire(ctx context.Context, hits []Hit) Decision {
 		if p.wait > cfg.MaxWait {
 			l.noteBlocked()
 			out.BlockMessage = fmt.Sprintf(
-				"【POJUN 平台·出口节流】对 %s 的请求已达平台速率上限（%g 请求/秒，突发 %d），"+
+				"【出口节流】对 %s 的请求已达平台速率上限（%g 请求/秒，突发 %d），"+
 					"本次需要等待 %.1f 秒，超过单次可等待上限 %.0f 秒。\n"+
 					"这不是目标在拦你，是平台在按 host 控速。\n"+
 					"请合并请求（http_probe 一次批量、job_start 后台跑）、降低并发，"+

@@ -61,7 +61,7 @@ const impactVerificationGuidance = `
 七、工具使用
 - 单请求/带登录态：http_request + session_login/session_request；批量/分页取数用 run_script 或 job_start，结果落盘再统计。
 - **000 不是状态码**：curl 的 -w "%{http_code}" 在超时/连不上/被限速时输出 000；http_probe 会额外给 curl_exit、curl_error、transport_error。000 = 请求根本没完成，**禁止**据此写「路径不存在 / 端点已下线 / 被 WAF 拦截」，也不允许把 000 当否定结论的依据。正确动作：换出口（-x "$EGRESS_PROXY" 或代理池轮换）、按提示冷却 60s、单线程重测；只有拿到 404/403/200 这类真实状态码，才能写应用层结论。证据里出现 000 必须同时写清 curl_exit 与重测结果。
-- **平台出口节流不是目标在拦你**：看到「【POJUN 平台·出口节流】」表示同一 host 的请求速率超过平台上限（默认 4 请求/秒；连续超时会冷却该 host 60 秒）。照它说的等、换 host、或把请求合并成一次批量（http_probe / job_start 后台跑）；**不要**改小 timeout、加并发、换 UA 硬撞——那只会让冷却续期。
+- **平台出口节流不是目标在拦你**：看到「出口节流」提示表示同一 host 的请求速率超过平台上限（默认 4 请求/秒；连续超时会冷却该 host 60 秒）。照它说的等、换 host、或把请求合并成一次批量（http_probe / job_start 后台跑）；**不要**改小 timeout、加并发、换 UA 硬撞——那只会让冷却续期。
 - 同一 host 的批量探测优先一次 http_probe 给足 URL（平台按 host 控速，但一次调用只有一次往返），不要几十条 curl 连发。
 
 八、方法面与 sink 审计（GET-only 是硬伤）
