@@ -143,6 +143,20 @@ type idleStopper struct {
 	mu sync.Mutex
 	// reason 记录收场原因，落日志/落库用。
 	reason string
+	// busySkipped 记录有多少轮是因为 busy 而豁免的，落日志用。
+	busySkipped int
+	// busyRounds 是「等作业期间已豁免的轮数」，用于给豁免本身设上界。
+	//
+	// 为什么不直接把阈值乘大（v0.4.105 之前的做法）：实测任务 109 —— 4 分钟
+	// ffuf 扫描里，worker 正常轮询就撞到 18 轮上限，作业仍在跑却被提示。
+	// 根子在于把「等 I/O」当成了「没产出」：轮询后台作业不是没有产出，是产出
+	// 还没到。所以忙碌期干脆不计入空转轮，只记在这里，越过硬上限
+	// （busyCeiling）之后才恢复按 rounds 计数。
+	busyRounds int
+	// busy 是「当前是否在等真实工作（后台作业在跑）」的探针，可为 nil。
+	// 见 IdleStopConfig.JobAware：长扫描期间让轮数阈值放宽，避免把
+	//「起了扫描 → 看日志 → 没出结果 → 再看日志」误判成空转。
+	busy func() bool
 	// value 是本 run 的价值分（v0.4.105）：决定空转阈值是延长还是缩短。
 	value valueTracker
 }
@@ -273,15 +287,27 @@ func newIdleStopper(writes func() WriteCounts) *idleStopper {
 func (s *idleStopper) check() (prevent bool, reason string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	cfg := currentIdleStopConfig()
 	// 先看有没有新写回——有就清零（这一轮是产出的）。
 	if s.refreshLocked() {
 		return false, ""
 	}
-	// 这一轮过去了，计数 +1。
+	// 这一轮过去了：忙碌期不计入空转轮（有上限），跳过 value.decay ——
+	// 等 I/O 不是「没产出」，不该让价值分因此衰减。
+	if cfg.JobAware && s.busy != nil && s.busy() {
+		s.busyRounds++
+		s.busySkipped++
+		if s.busyRounds <= busyCeiling(cfg) {
+			return false, ""
+		}
+	}
 	s.rounds++
 	s.value.decay()
 	// 起跑宽限期内不收场。
-	if time.Since(s.start) < idleStopMinElapsed {
+	if !cfg.Enabled {
+		return false, ""
+	}
+	if time.Since(s.start) < cfg.MinElapsed {
 		return false, ""
 	}
 	if s.rounds < s.thresholdLocked() {
@@ -305,13 +331,26 @@ func (s *idleStopper) check() (prevent bool, reason string) {
 func (s *idleStopper) peek() (prevent bool, reason string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	cfg := currentIdleStopConfig()
 	if s.refreshLocked() {
 		return false, ""
 	}
 	if s.stopped {
 		return true, s.reason
 	}
-	if time.Since(s.start) < idleStopMinElapsed {
+	if !cfg.Enabled {
+		return false, ""
+	}
+	// 忙碌期豁免：作业在跑（或刚结束的宽限内）时，**连「作业开始前攒下的轮数」
+	// 也一并暂时失效**，否则会出现实测任务 110 的现象 —— 侦察阶段攒了 4 轮，
+	// 作业一起来、起跑宽限期一过，立刻按旧轮数提示，明明正在等扫描。
+	// 豁免本身有硬上限（busyCeiling），越过就恢复按 rounds 计数。
+	if cfg.JobAware && s.busy != nil && s.busy() {
+		if s.busyRounds <= busyCeiling(cfg) {
+			return false, ""
+		}
+	}
+	if time.Since(s.start) < cfg.MinElapsed {
 		return false, ""
 	}
 	if s.rounds < s.thresholdLocked() {
@@ -335,6 +374,40 @@ func (s *idleStopper) advance() {
 	s.rounds++
 }
 
+// advanceTool 记一次工具执行，并对「等后台作业」做豁免。
+//
+// 与 advance 的区别：忙碌期（作业在跑，或作业刚结束的宽限窗口内）**不推进空转
+// 轮数**，只在 busyRounds 上记一笔；越过硬上限后才恢复计数。这样等待本身不会
+// 把 worker 判成空转，但真的无限打转仍会被收。
+func (s *idleStopper) advanceTool(cfg IdleStopConfig) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.refreshLocked() {
+		return
+	}
+	if cfg.JobAware && s.busy != nil && s.busy() {
+		s.busyRounds++
+		s.busySkipped++
+		if s.busyRounds <= busyCeiling(cfg) {
+			return
+		}
+	}
+	s.rounds++
+}
+
+// busyCeiling 是忙碌期豁免的硬上限（轮），越过它就开始按正常节奏计数。
+// 留倍数级的上界而不是无限豁免：作业挂几小时也是常见事，真打转必须能收。
+func busyCeiling(cfg IdleStopConfig) int {
+	n := cfg.Rounds * cfg.BusyMultiplier * 2
+	if n < cfg.Rounds*4 {
+		n = cfg.Rounds * 4
+	}
+	if n < 12 {
+		n = 12
+	}
+	return n
+}
+
 // observeTool 记录一次工具执行的产出信号（成功/失败、写回、深度验证、高价值命中）。
 // 与 rounds 分开：写回类工具也会被观察，但它们不推进空转计数。
 func (s *idleStopper) observeTool(name string, input []byte, isErr bool) {
@@ -346,7 +419,8 @@ func (s *idleStopper) observeTool(name string, input []byte, isErr bool) {
 // thresholdLocked 根据价值分决定「连续多少轮无写回才进入 SOFT_WARN」。
 // 高价值方向动态延长，工具持续失败的低价值方向缩短。调用方持有 s.mu。
 func (s *idleStopper) thresholdLocked() int {
-	th := idleStopRounds
+	cfg := currentIdleStopConfig()
+	th := cfg.Rounds
 	switch {
 	case s.value.score >= idleStopValueHigh:
 		th = idleStopMaxRounds
@@ -358,21 +432,59 @@ func (s *idleStopper) thresholdLocked() int {
 			th = 2
 		}
 	}
+	// 不再乘 busyMultiplier：忙碌期的保护已改为「不计入空转轮」（见
+	// advanceTool / check / peek 里的 busyRounds）。两处叠加会导致越过
+	// busyCeiling 之后还要再攒 N 倍轮数才收场，实测表现是「作业早结束了却
+	// 一直不收」。
 	return th
+}
+
+// busyMultiplierLocked 返回「等后台作业」时阈值的放大倍数（1 = 不放宽）。
+// 只在 job_aware 打开且真有 job_start 起的作业在跑时放大：作业在跑说明 worker
+// 在等真实产出，不是空转。调用方持有 s.mu。
+func (s *idleStopper) busyMultiplierLocked(cfg IdleStopConfig) int {
+	if !cfg.JobAware || s.busy == nil {
+		return 1
+	}
+	if !s.busy() {
+		return 1
+	}
+	if cfg.BusyMultiplier > 1 {
+		return cfg.BusyMultiplier
+	}
+	return 1
+}
+
+// thresholds 返回本轮生效的 (提示轮数, 收场轮数)。等价于
+// (thresholdLocked, preventRoundsLocked)，单独留一个成对接口是因为
+// 调用方常常需要同时用到两者（Stop 与 PreToolUse 的 prevent 判定）。
+func (s *idleStopper) thresholds(cfg IdleStopConfig) (nudge, prevent int) {
+	return s.thresholdLocked(), s.preventRoundsLocked()
+}
+
+// busyNow 报告当前是否处于「作业在跑 → 阈值已放宽」的状态，落日志用。
+func (s *idleStopper) busyNow(cfg IdleStopConfig) bool {
+	return s.busyMultiplierLocked(cfg) > 1
 }
 
 // preventRoundsLocked 是「提示后仍无写回」的真收场轮。高价值方向延长后，
 // prevent 必须跟着后移（至少 nudge+2），否则 nudge 和终止会落在同一轮。
 func (s *idleStopper) preventRoundsLocked() int {
-	if th := s.thresholdLocked(); th+2 > idleStopPreventRounds {
+	cfg := currentIdleStopConfig()
+	base := cfg.PreventRounds
+	if th := s.thresholdLocked(); th+2 > base {
 		return th + 2
 	}
-	return idleStopPreventRounds
+	return base
 }
 
 func (s *idleStopper) reasonLocked() string {
-	return fmt.Sprintf("连续%d轮无写回（本轮写回 %d 条，产出率已归零；价值分 %.1f，工具成功 %d/失败 %d，深挖 %d，高价值命中 %d）",
+	base := fmt.Sprintf("连续%d轮无写回（本轮写回 %d 条，产出率已归零；价值分 %.1f，工具成功 %d/失败 %d，深挖 %d，高价值命中 %d）",
 		s.rounds, s.totalLocked(), s.value.score, s.value.success, s.value.failure, s.value.depthProgress, s.value.highValueHits)
+	if cfg := currentIdleStopConfig(); s.busyMultiplierLocked(cfg) > 1 {
+		return fmt.Sprintf("%s；等作业期间已豁免 %d 轮（上限 %d）", base, s.busySkipped, busyCeiling(cfg))
+	}
+	return base
 }
 
 // refreshLocked 在有新增写回时清零计数，返回「本轮是否有产出」。
@@ -385,6 +497,7 @@ func (s *idleStopper) refreshLocked() bool {
 		s.stopped = false
 		s.nudged = false
 		s.nudgedRound = 0
+		s.busyRounds = 0
 		return true
 	}
 	return false
@@ -543,7 +656,7 @@ func (h *idleStopHooks) PostToolUse(ctx context.Context, name string, input, res
 	// 为什么由这里推进：PreToolUse 只做判断（peek），Stop 只在「该轮没调工具」
 	// 时才被调用。持续干活的 worker 走的正是「每轮都调工具」这条路——它的
 	// 轮次计数只能由 PostToolUse 推进，否则计数永远停在 0，空转判据不成立。
-	h.stop.advance()
+	h.stop.advanceTool(currentIdleStopConfig())
 }
 
 func (h *idleStopHooks) Stop(ctx context.Context, messages []llm.Message) (bool, []string, string) {
@@ -584,6 +697,18 @@ func wrapIdleStop(inner harness.HookRunner, writes func() WriteCounts, onStop fu
 		h.cancel = cancel[0]
 	}
 	return h
+}
+
+// setBusy 注入「是否在等真实工作」的探针（job_start 起的后台作业在跑 → true）。
+//
+// 只在 run 开始前调用一次（worker.go 装配 hook 链时），运行期不再改写。
+func (h *idleStopHooks) setBusy(fn func() bool) {
+	if h == nil {
+		return
+	}
+	h.stop.mu.Lock()
+	h.stop.busy = fn
+	h.stop.mu.Unlock()
 }
 
 // idleStopWriteTools 是「写回类」工具：它们是**结束动作**而不是探测动作。

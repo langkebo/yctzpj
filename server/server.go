@@ -897,6 +897,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/tasks/{id}/revive", s.taskRevive)
 	// 出口节流状态：配置、累计延迟/挡下次数、最忙的 host 与冷却剩余
 	mux.HandleFunc("GET /api/egress/status", s.egressStatus)
+	// 无增量收尾（idle-stop）当前生效阈值：排查「长扫描被提前收场」时先看这个
+	mux.HandleFunc("GET /api/idle-stop/status", s.idleStopStatus)
 	mux.HandleFunc("POST /api/tasks/{id}/autopilot", s.taskAutopilot) // 一键自主推进（开关 + 可选恢复）
 	mux.HandleFunc("PUT /api/tasks/{id}/llm", s.updateTaskLLMProfiles)
 	mux.HandleFunc("GET /api/tasks/{id}/llm/resolution", s.taskLLMResolutionHandler)

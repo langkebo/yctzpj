@@ -742,13 +742,20 @@ func (w *Worker) execute(ctx context.Context, name string, taskID int64, as *db.
 		// 时长——持续产出的 worker 不会被它打断（深度探索不受影响），空转的会被收。
 		// 详见 agent/idlestop.go 的注释。
 		logged := wrapToolLog(hooks, KindWorker, fmt.Sprintf("%s · #%d", name, intent.ID))
-		opts.Hooks = wrapIdleStop(logged, tsx.Writes, func(reason string) {
+		idle := wrapIdleStop(logged, tsx.Writes, func(reason string) {
 			logIdleStop(name, taskID, intent.ID, reason)
 		}, workCancel)
+		// 长扫描豁免：job_start 起的后台作业还在跑时，放宽「连续无写回」的阈值。
+		// 否则「起了 nuclei 全量 → 看日志 → 没出结果 → 再看日志」会在第 3 轮被判
+		// 空转、第 5 轮被收场，而作业其实还在跑。
+		idle.setBusy(func() bool { return jobBusy(tsx) })
+		opts.Hooks = idle
 	} else {
-		opts.Hooks = wrapIdleStop(toolLogSink(KindWorker), tsx.Writes, func(reason string) {
+		idle := wrapIdleStop(toolLogSink(KindWorker), tsx.Writes, func(reason string) {
 			logIdleStop(name, taskID, intent.ID, reason)
 		}, workCancel)
+		idle.setBusy(func() bool { return jobBusy(tsx) })
+		opts.Hooks = idle
 	}
 	if w.tx != nil { // persist raw LLM conversation; one file per worked intent
 		opts.Transcript = w.tx
