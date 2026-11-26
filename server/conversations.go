@@ -548,6 +548,14 @@ func (s *Server) runConversationTurn(ctx context.Context, cancel context.CancelC
 	pg := s.m.pg
 	maxTurns := s.agentMaxTurns(c.AgentKey)
 	maxDuration := time.Duration(s.agentRunSeconds(c.AgentKey)) * time.Second
+	// N12：agent 没配就是「不限制」，对话必须自己兜底，否则一条消息能跑十几分钟。
+	maxTurns, maxDuration, budgetApplied := s.chatRunBudget(c.AgentKey, maxTurns, maxDuration)
+	budgetNote := ""
+	if budgetApplied {
+		budgetNote = fmt.Sprintf("对话运行预算：%s / %d 轮（settings chat_run_seconds / chat_max_turns 可调，设 0 = 不限制）",
+			maxDuration, maxTurns)
+		log.Printf("[conv %d] %s", c.ID, budgetNote)
+	}
 	webSearch := false
 	if a, err := pg.GetAgentByKey(c.AgentKey); err == nil && a != nil {
 		webSearch = a.WebSearch
@@ -577,12 +585,29 @@ func (s *Server) runConversationTurn(ctx context.Context, cancel context.CancelC
 		}
 	}
 	ca.SetTaskResolver(s.convTaskResolver)
-	if _, err := ca.Chat(ctx, c.AgentKey, sessionID, msg, maxTurns, maxDuration, webSearch, emit); err != nil {
-		finishReason = err.Error()
+	if budgetNote != "" {
+		emit(db.Activity{Worker: c.AgentKey, Kind: "text", Summary: budgetNote, Detail: budgetNote})
+	}
+	started := time.Now()
+	_, chatErr := ca.Chat(ctx, c.AgentKey, sessionID, msg, maxTurns, maxDuration, webSearch, emit)
+	// 到点收场要说清楚「是被时长掐的」而不是「任务做完了」：两者后续动作完全不同。
+	hitBudget := budgetApplied && maxDuration > 0 && time.Since(started) >= maxDuration-5*time.Second
+	if chatErr != nil {
+		finishReason = chatErr.Error()
 		if ctx.Err() == nil {
 			_, _ = pg.AppendConvActivity(c.ID, db.Activity{Worker: c.AgentKey, Kind: "text", IsError: true,
-				Summary: "（出错：" + err.Error() + "）", Detail: err.Error()})
+				Summary: "（出错：" + chatErr.Error() + "）", Detail: chatErr.Error()})
 		}
+		if hitBudget {
+			finishReason = fmt.Sprintf("达到对话时长上限 %s（chat_run_seconds）；已写入的事实/资产保留，可再发一条消息继续",
+				maxDuration)
+			emit(db.Activity{Worker: c.AgentKey, Kind: "text", Summary: finishReason, Detail: finishReason})
+		}
+	} else if hitBudget {
+		finishStatus = "completed"
+		finishReason = fmt.Sprintf("达到对话时长上限 %s（chat_run_seconds）；已写入的事实/资产保留，可再发一条消息继续",
+			maxDuration)
+		emit(db.Activity{Worker: c.AgentKey, Kind: "text", Summary: finishReason, Detail: finishReason})
 	} else {
 		finishStatus, finishReason = "completed", ""
 	}
