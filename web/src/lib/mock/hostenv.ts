@@ -8,7 +8,7 @@ export const hostenvStatus: HostenvStatus = {
     available: true,
     reason: "",
     version: "0.4.121",
-    socket: "/run/pojun-hostd.sock",
+    socket: "/run/yctzpj-hostd.sock",
     proxy: "",
     sources: { apt: "tuna", pypi: "tuna" },
     sources_supported: true,

@@ -73,7 +73,7 @@ export function UpdateCard() {
   // 轮询 /api/version（鉴权）直到版本号变化。
   //
   // 判据必须是"版本变了"而不是"能连上了"：换装过程中旧版本会短暂地重新起来一次
-  // （那一次只负责把 pojun.new 换上去然后立刻退出），只看连通性会误判成功。
+  // （那一次只负责把 yctzpj.new 换上去然后立刻退出），只看连通性会误判成功。
   const waitForNewVersion = React.useCallback(async (fromVersion: string) => {
     setRestarting(true);
     const deadline = Date.now() + RESTART_TIMEOUT_MS;
@@ -96,7 +96,7 @@ export function UpdateCard() {
       }
     }
     setRestarting(false);
-    toast.error("等待服务重启超时。请检查后端日志，或确认 pojun 是通过 start.sh / start.bat 启动的。");
+    toast.error("等待服务重启超时。请检查后端日志，或确认 yctzpj 是通过 start.sh / start.bat 启动的。");
   }, []);
 
   // 订阅更新进度。SSE 不走 Next 的 /api 重写（那层会缓冲，事件推不出来）。
@@ -248,7 +248,7 @@ export function UpdateCard() {
           <Link href="/system/hostenv#install-proxy-settings" className="underline underline-offset-4">
             宿主环境 → 装机代理
           </Link>
-          」（也可由 <code>POJUN_INSTALL_PROXY</code> 提供）。未配置装机代理时才使用全局代理，两者都未配置时直连。
+          」（也可由 <code>YCTZPJ_INSTALL_PROXY</code> 提供）。未配置装机代理时才使用全局代理，两者都未配置时直连。
           {info?.mode === "docker" &&
             "Docker 桥接网络下，127.0.0.1 指向容器自身。代理若运行在宿主机上，请填容器可访问的地址。"}
         </p>
@@ -281,7 +281,7 @@ export function UpdateCard() {
             Docker 下的更新只替换程序本身，不更新镜像里的 playwright / nmap 等工具链，且
             <span className="font-mono"> docker compose up -d </span>
             重建容器后会退回镜像自带的版本。需要连镜像一起升级请执行
-            <span className="font-mono"> docker compose pull pojun &amp;&amp; docker compose up -d pojun</span>。
+            <span className="font-mono"> docker compose pull yctzpj &amp;&amp; docker compose up -d yctzpj</span>。
           </p>
         )}
 
@@ -317,7 +317,7 @@ export function UpdateCard() {
 
         <p className="text-muted-foreground text-xs">
           一键更新依赖守护脚本重启程序。请通过 <span className="font-mono">start.sh</span>（Windows 为
-          <span className="font-mono"> start.bat</span>）启动 POJUN；直接运行 pojun 本体时，程序退出后不会被自动拉起。
+          <span className="font-mono"> start.bat</span>）启动 YCTZPJ；直接运行 yctzpj 本体时，程序退出后不会被自动拉起。
         </p>
       </CardContent>
     </Card>

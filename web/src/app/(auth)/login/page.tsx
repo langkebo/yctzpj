@@ -69,9 +69,9 @@ export default function LoginPage() {
     setLoading(true);
     setError("");
     try {
-      // 服务端契约：/api/auth/login 只接受固定用户名（POJUN/ARTEX，见 server/auth.go），
+      // 服务端契约：/api/auth/login 只接受固定用户名（YCTZPJ/ARTEX，见 server/auth.go），
       // 页面不再渲染用户名字段。该字面量仍会出现在导出的公开 JS 里——静态导出无法隐藏。
-      const { token } = await api.login("POJUN", password);
+      const { token } = await api.login("YCTZPJ", password);
       auth.setToken(token);
       window.location.replace("/function/tasks");
     } catch (e) {

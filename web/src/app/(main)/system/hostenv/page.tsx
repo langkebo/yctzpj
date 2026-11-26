@@ -71,7 +71,7 @@ const CATEGORY_LABEL: Record<HostTool["category"], string> = {
 };
 
 // 宿主环境:工具体检。二进制部署形态下系统里装了什么,agent 就能经 Bash
-// 直接调什么;此页把家底显式化,缺失项可一键安装(由特权助手 pojun-hostd 执行)。
+// 直接调什么;此页把家底显式化,缺失项可一键安装(由特权助手 yctzpj-hostd 执行)。
 export default function HostEnvPage() {
   const [inv, setInv] = React.useState<HostenvStatus | null>(null);
   const [loaded, setLoaded] = React.useState(false);
@@ -393,7 +393,7 @@ export default function HostEnvPage() {
                   </p>
                 )}
                 <p className="text-muted-foreground text-xs">
-                  留空时使用部署环境中的 <code>POJUN_INSTALL_PROXY</code>（如有设置）。修改后可先点「测试」检查代理通路，
+                  留空时使用部署环境中的 <code>YCTZPJ_INSTALL_PROXY</code>（如有设置）。修改后可先点「测试」检查代理通路，
                   保存后回到「版本与更新」重试 GitHub 连接。
                 </p>
               </div>

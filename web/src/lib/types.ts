@@ -1,4 +1,4 @@
-// POJUN domain model — types used across the UI.
+// YCTZPJ domain model — types used across the UI.
 // Derived from the functional spec (section 7: 关键数据形状).
 
 export type TaskStatus = "created" | "queued" | "running" | "paused" | "done" | "failed" | "timeout";
@@ -1258,7 +1258,7 @@ export interface Settings {
   // MITM 上游；关闭捕获时直接注入 agent 的 bash/WebFetch。空=直连。
   global_proxy?: string;
   // 装机代理(http/https/socks5)，用于宿主工具安装和程序更新等维护请求。
-  // 设置为空时可由 POJUN_INSTALL_PROXY 提供。
+  // 设置为空时可由 YCTZPJ_INSTALL_PROXY 提供。
   install_proxy?: string;
   python_interpreter?: string; // 自定义脚本工具的 python 解释器路径(空=运行时检测)
   workers?: number; // 并发工作 agent 数(默认3)；对之后启动的任务生效
@@ -2146,7 +2146,7 @@ export interface UpdateCheck {
   os: string;
   arch: string;
   repo: string;
-  /** 是否存在可回滚的上一版本（pojun.old）。 */
+  /** 是否存在可回滚的上一版本（yctzpj.old）。 */
   has_backup: boolean;
   /** 本次启动时自更新自举的结论（换装失败 / 已回滚等），无事发生时为空。 */
   boot_notice?: string;
@@ -2210,7 +2210,7 @@ export interface HostInstallSources {
   pypi: InstallSourcePreset;
 }
 
-/** 一键安装是否可用，取决于特权助手 pojun-hostd 是否在线（Docker 部署下不在线）。 */
+/** 一键安装是否可用，取决于特权助手 yctzpj-hostd 是否在线（Docker 部署下不在线）。 */
 export interface HostenvInstaller {
   available: boolean;
   reason: string;

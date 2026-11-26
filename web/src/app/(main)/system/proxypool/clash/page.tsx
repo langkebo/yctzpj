@@ -44,7 +44,7 @@ const MODES: { value: PlanMode; label: string; hint: string }[] = [
   {
     value: "load-balance",
     label: "轮询（每请求换节点）",
-    hint: "在勾选节点上建 POJUN-AUTO 组，strategy=round-robin；同一目标也会换出口。",
+    hint: "在勾选节点上建 YCTZPJ-AUTO 组，strategy=round-robin；同一目标也会换出口。",
   },
   {
     value: "url-test",
@@ -65,11 +65,11 @@ type AppliedPlan = {
   at: string;
 };
 
-const SUB_URL_KEY = "pojun_clash_sub_url_v1";
-const SELECT_KEY = "pojun_clash_selection_v1";
-const DELAY_KEY = "pojun_clash_delays_v1";
-const PLAN_KEY = "pojun_clash_plan_v1";
-const SORT_KEY = "pojun_clash_sort_v1";
+const SUB_URL_KEY = "yctzpj_clash_sub_url_v1";
+const SELECT_KEY = "yctzpj_clash_selection_v1";
+const DELAY_KEY = "yctzpj_clash_delays_v1";
+const PLAN_KEY = "yctzpj_clash_plan_v1";
+const SORT_KEY = "yctzpj_clash_sort_v1";
 const SORT_FIELDS = ["name", "delay"] as const;
 
 function readJSON<T>(key: string, fallback: T): T {
@@ -339,7 +339,7 @@ export default function ClashNodesPage() {
         outbound:
           r.status.outbound ||
           outbound ||
-          (mode === "load-balance" || mode === "url-test" || mode === "fallback" ? "POJUN-AUTO" : ""),
+          (mode === "load-balance" || mode === "url-test" || mode === "fallback" ? "YCTZPJ-AUTO" : ""),
         nodes: r.status.nodes?.length ? r.status.nodes : nodesArr,
         at: new Date().toISOString(),
       };

@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="screenshots/pojun-logo.png" width="96" alt="Pojun"/>
+<img src="screenshots/yctzpj-logo.png" width="96" alt="yctzpj"/>
 
-# 破军 Pojun · 下游分支 yctzpj
+# yctzpj
 
-> 本仓库为 `langkebo/yctzpj`，是 Pojun 的下游分支（模块路径 `github.com/langkebo/yctzpj`）。
-> 发行包与一键安装脚本仍指向上游 `chu0119/Pojun` 的 release。
+> 本仓库为 `langkebo/yctzpj`（模块路径 `github.com/langkebo/yctzpj`），是
+> **Pojun（破军）** 的下游分支。发行包与一键安装脚本仍指向上游 `chu0119/Pojun` 的 release。
 
 
 **AI 自主渗透测试平台 · 从一句话目标到可交付漏洞报告**
 
-> 破军，北斗第七星，主杀伐、主变局。<br/>
+> 原名破军（Pojun），北斗第七星，主杀伐、主变局。<br/>
 > 找到防线的破口，并把破口证明给你看。
 
 [![Release](https://img.shields.io/github/v/release/chu0119/Pojun?label=%E7%89%88%E6%9C%AC&color=red)](https://github.com/chu0119/Pojun/releases)
@@ -22,7 +22,7 @@
 
 **Go 单体后端** · **Next.js 内嵌前端** · **PostgreSQL** · **多 Agent 自主推进** · **全程证据留痕**
 
-📦 [一条命令安装](#快速开始) · 🧠 [单技能版 pojun-skill](https://github.com/langkebo/yctzpj-skill) —— 本平台方法论的单 skill 版，任意 AI Agent 即装即用
+📦 [一条命令安装](#快速开始) · 🧠 [单技能版 pojun-skill](https://github.com/chu0119/pojun-skill) —— 本平台方法论的单 skill 版，任意 AI Agent 即装即用
 
 </div>
 
@@ -54,7 +54,7 @@ curl -fsSL https://github.com/chu0119/Pojun/releases/latest/download/install.sh 
 **Windows / 已有 Docker（工具链全在镜像里，宿主机零安装）：**
 
 ```bash
-git clone --depth 1 https://github.com/chu0119/Pojun.git pojun && cd pojun
+git clone --depth 1 https://github.com/langkebo/yctzpj.git yctzpj && cd yctzpj
 cp .env.example .env    # Windows 用 copy；至少改 POSTGRES_PASSWORD
 # Windows（Docker Desktop，WSL2 后端）：
 docker compose -f docker-compose.yml -f docker-compose.windows.yml up -d
@@ -87,7 +87,7 @@ docker compose up -d
 | | |
 |---|---|
 | **🚀 部署** | [快速开始](#快速开始) · [安装详解](#安装详解) · [配置速查](#配置速查) |
-| **🧭 先读** | [为什么是破军](#为什么是破军) · [60 秒看懂](#60-秒看懂) · [界面速览](#界面速览) |
+| **🧭 先读** | [为什么是yctzpj](#为什么是yctzpj) · [60 秒看懂](#60-秒看懂) · [界面速览](#界面速览) |
 | **🧠 能力** | [核心能力总览](#核心能力总览) · [特色能力深潜](#特色能力深潜) · [能力深潜](#能力深潜) · [系统架构](#系统架构) |
 | **📱 专项** | [微信小程序](#13-微信小程序渗透包是入口后端才是主战场) · [APK/移动端](#14-移动端与二进制apk-只是入口之一) · [源码/JS/契约](#15-源码--前端--api-契约把看不见的接口挖出来) · [出口基础设施](#17-出口基础设施代理池clashssh-跳板c2) |
 | **⚖️ 差异** | [关键设计取舍](#关键设计取舍与不变量) · [与同类项目的差异](#与同类项目的差异) · [适用与不适用](#适用与不适用) |
@@ -96,7 +96,7 @@ docker compose up -d
 
 ---
 
-## 为什么是破军
+## 为什么是yctzpj
 
 自主渗透 Agent 最容易被误解成「让大模型连续调用扫描器」。真正跑过授权项目的人
 都知道，难点不在发起扫描，而在下面四个问题：
@@ -110,13 +110,13 @@ docker compose up -d
 4. **它的边界可信吗？** 说「只测授权范围」，但 Bash、MCP、浏览器、代理各走各的，
    平台根本不知道真实出口和真实请求。
 
-破军的设计目标不是「让 AI 多打几个工具」，而是把一名守纪律的渗透测试工程师的
+yctzpj的设计目标不是「让 AI 多打几个工具」，而是把一名守纪律的渗透测试工程师的
 工作方式拆成可执行的机制：**目标要可验收、发现要可证明、攻击链要能续跳、
 范围要能落到代码、长任务要能收得住、成本要能算得清。**
 
 ### 它和「AI + 扫描器」的根本区别
 
-| | 常见做法 | 破军 |
+| | 常见做法 | yctzpj |
 |---|---|---|
 | 任务完成 | 模型自评 / 轮数用完即停 | 目标 + 验收标准 + `goal_met` 闸门；未达成强制记「未完成」 |
 | 漏洞确认 | 扫描器输出直接入库 | 证据分级 + 机械验证 + 对抗式自检；critical/high 必须可复现 |
@@ -128,7 +128,7 @@ docker compose up -d
 | 攻击面 | Web 扫描为主 | 小程序 / APK / 源码 / JS / LLM / 云 / AD / 中间件 / 无线 / 合约 |
 | 成本 | 单通道烧到限流 | 多通道轮询 + 熔断 + 角色路由 + 预算闸门 + 工具路由学习 |
 
-> 破军不追求「一键打穿所有目标」。它追求的是：**在授权范围内，把能证明的漏洞
+> yctzpj不追求「一键打穿所有目标」。它追求的是：**在授权范围内，把能证明的漏洞
 > 打深、把不能证明的结论降级、把没做完的任务如实标成没做完。**
 
 单机实测基线（真实授权项目数据，Kali 部署）：12 个任务、56,000+ 次工具调用、
@@ -151,7 +151,7 @@ docker compose up -d
 
 ## 60 秒看懂
 
-| 阶段 | 破军做了什么 |
+| 阶段 | yctzpj做了什么 |
 |---|---|
 | **输入** | 一句话目标 + 授权范围（域名/IP/企业主体）；可选 SRC Program Profile（平台、scope、excluded、RPS、时间窗、并发、dry-run） |
 | **专项面** | 小程序（wxapkg）/ APK / 源码 / JS / AI-LLM / 云-K8s / AD / 中间件协议 / 无线 / 合约，分别加载对应 Skill 与工具链，不强行套 Web 流程 |
@@ -176,47 +176,47 @@ docker compose up -d
 
 | 总览：任务 / 发现 / 资产 / 流量 / Token 全局态势 | 任务列表：状态、目标进度、漏洞分布一屏可见 |
 | :---: | :---: |
-| ![总览](screenshots/pojun-dashboard.png) | ![任务列表](screenshots/pojun-tasks.png) |
+| ![总览](screenshots/yctzpj-dashboard.png) | ![任务列表](screenshots/yctzpj-tasks.png) |
 
 **任务执行与人在环路**
 
 | 任务详情：多 Agent 会话，planner 态势研判实时可见 | 对话工作台：跨 Agent 对话、引用漏洞/资产、工具触发回放 |
 | :---: | :---: |
-| ![任务详情](screenshots/pojun-task-detail.png) | ![对话工作台](screenshots/pojun-chat.png) |
+| ![任务详情](screenshots/yctzpj-task-detail.png) | ![对话工作台](screenshots/yctzpj-chat.png) |
 
 **任务治理：目标、约束、范围、出口**
 
 | 任务总览：描述、出口回执、Program Profile、目标与覆盖率 | 目标与操作约束：逐条验收标准 + allow/deny 边界 |
 | :---: | :---: |
-| ![任务总览](screenshots/pojun-task-overview.png) | ![目标与约束](screenshots/pojun-task-goals.png) |
+| ![任务总览](screenshots/yctzpj-task-overview.png) | ![目标与约束](screenshots/yctzpj-task-goals.png) |
 
 | SRC / 众测 Program Profile：scope、excluded、RPS、时间窗、并发、dry-run | 漏洞详情：摘要、复现命令、证据 PoC、状态卡 |
 | :---: | :---: |
-| ![Program Profile](screenshots/pojun-program-profile.png) | ![漏洞详情](screenshots/pojun-finding-detail.png) |
+| ![Program Profile](screenshots/yctzpj-program-profile.png) | ![漏洞详情](screenshots/yctzpj-finding-detail.png) |
 
 **发现、证据与回归**
 
 | 跨任务发现：严重度统计、任务归属、复测/深入入口 | 确定性回归：从 finding 的 proof 流量生成可重放断言 |
 | :---: | :---: |
-| ![发现](screenshots/pojun-findings.png) | ![确定性回归](screenshots/pojun-regression.png) |
+| ![发现](screenshots/yctzpj-findings.png) | ![确定性回归](screenshots/yctzpj-regression.png) |
 
 | 资产覆盖图：六类资产节点 + 已测/未测 + 覆盖缺口 | 全局流量：所有 HTTP(S) 往来逐请求留存 |
 | :---: | :---: |
-| ![资产覆盖图](screenshots/pojun-assets-graph.png) | ![流量](screenshots/pojun-traffic.png) |
+| ![资产覆盖图](screenshots/yctzpj-assets-graph.png) | ![流量](screenshots/yctzpj-traffic.png) |
 
 **平台配置与质量运营**
 
 | 漏洞情报：NVD / KEV / GHSA / PoC 时间流与同步水位 | 技能库：24 个方法论技能（含小程序 / APK / 云 / AD / 中间件） |
 | :---: | :---: |
-| ![漏洞情报](screenshots/pojun-vulnintel.png) | ![技能库](screenshots/pojun-skills.png) |
+| ![漏洞情报](screenshots/yctzpj-vulnintel.png) | ![技能库](screenshots/yctzpj-skills.png) |
 
 | MCP：预设、按 Agent 授权、启动健康检查与延迟 | Agent：按角色配模型、Skill、MCP 与工具可见性 |
 | :---: | :---: |
-| ![MCP](screenshots/pojun-mcp.png) | ![Agent](screenshots/pojun-agents.png) |
+| ![MCP](screenshots/yctzpj-mcp.png) | ![Agent](screenshots/yctzpj-agents.png) |
 
 | LLM：多通道轮询、熔断、故障转移 | 宿主环境：92 项工具/协议库体检 + 按需安装 |
 | :---: | :---: |
-| ![LLM](screenshots/pojun-llm.png) | ![宿主环境](screenshots/pojun-hostenv.png) |
+| ![LLM](screenshots/yctzpj-llm.png) | ![宿主环境](screenshots/yctzpj-hostenv.png) |
 
 ---
 
@@ -278,7 +278,7 @@ sequenceDiagram
 
 ### 2. 目标闸门：完成判定不可被绕过
 
-自主 Agent 最常见的问题是「跑着跑着就宣布完成」。破军把完成判定从模型手里拿走：
+自主 Agent 最常见的问题是「跑着跑着就宣布完成」。yctzpj把完成判定从模型手里拿走：
 
 - `set_goals` 支持每条目标带 `criteria`（可核验验收标准）。目标拆解提示词强制
   产出 criteria，例如：
@@ -328,7 +328,7 @@ flowchart LR
 
 ### 4. 证据链：从「漏洞存在」到「影响可验证」
 
-破军把 finding 的可信度拆成可检查的层级，而不是一个模型自报的 severity：
+yctzpj把 finding 的可信度拆成可检查的层级，而不是一个模型自报的 severity：
 
 | 层级 | 含义 | 典型证据 |
 |---|---|---|
@@ -377,12 +377,12 @@ flowchart LR
 | `diff_responses` | 两个 HTTP 响应的结构化差异（越权/可枚举/状态机三类） |
 | `search_vulns` / `get_poc` / `scan_with_nuclei` | 版本区间判定、PoC 检索、模板化扫描，与资产指纹联动 |
 
-**后台作业**是长任务的关键：传统 Agent 的单轮超时会把长扫描直接杀掉；破军把
+**后台作业**是长任务的关键：传统 Agent 的单轮超时会把长扫描直接杀掉；yctzpj把
 作业进程与 run 生命周期解耦，worker 可以先继续做别的意图，稍后回来取结果。
 
 ### 6. 上下文经济：Index / Summary / Raw 三层
 
-长任务失败往往不是模型不聪明，而是上下文被低价值历史塞满。破军把上下文切成三层：
+长任务失败往往不是模型不聪明，而是上下文被低价值历史塞满。yctzpj把上下文切成三层：
 
 | 层 | 预算 | 内容 | 注入对象 |
 |---|---|---|---|
@@ -403,7 +403,7 @@ flowchart LR
 - **压缩与冷图**：支持上下文压缩、旧节点折叠；压缩目标、证据、约束不被静默丢弃，
   压缩失败有降级路径。
 
-> 上下文可以压缩，纪律不能压缩。这是破军与「简单截断历史」最大的区别。
+> 上下文可以压缩，纪律不能压缩。这是yctzpj与「简单截断历史」最大的区别。
 
 ### 7. 成本与模型治理：把「能跑完」做成工程问题
 
@@ -435,7 +435,7 @@ flowchart LR
 - 当 Agent 工具 schema 过多时，可按上限注入核心工具，其余通过 BM25 检索 +
   deferred tools 按需加载；
 - BM25 分词支持中文单字/二元组与 ASCII 单词，`search_tools` 返回匹配工具；
-- **默认 `POJUN_TOOL_VISIBILITY_LIMIT=0`（关闭）**：这是刻意的保守选择——schema
+- **默认 `YCTZPJ_TOOL_VISIBILITY_LIMIT=0`（关闭）**：这是刻意的保守选择——schema
   裁剪会改变模型行为，必须先证明不降低产出再默认开。
 
 ### 8. 范围与出口：把「授权边界」落到代码
@@ -461,7 +461,7 @@ flowchart LR
 
 **诚实的边界说明**：以上硬约束只覆盖原生 HTTP 执行器。Bash / MCP / 浏览器没有
 统一请求入口，平台无法在不伪造边界的前提下保证每一个子进程的实际出口——因此
-破军不会声称「Bash 也被硬限制」，而是把它标成「按提示词与宿主策略自律」。
+yctzpj不会声称「Bash 也被硬限制」，而是把它标成「按提示词与宿主策略自律」。
 这是刻意的工程诚实。
 
 #### 8.2 任务出口回执（issue #39）
@@ -481,7 +481,7 @@ flowchart LR
 
 #### 8.3 不可信工具输出隔离
 
-目标响应、网页内容、扫描器输出都可能包含提示注入。破军在工具出口加一层：
+目标响应、网页内容、扫描器输出都可能包含提示注入。yctzpj在工具出口加一层：
 
 - 用 `<UNTRUSTED_TOOL_OUTPUT tool="...">` 包裹外部内容，转义分隔符；
 - 命中「ignore previous instructions / 你现在是 / 忽略以上」等模式时追加警示；
@@ -517,7 +517,7 @@ flowchart LR
 
 ### 9. 漏洞情报运营：按时间流，而不是静态知识库
 
-多数同类产品的情报是「按组件查」；破军做的是「**最近 7 天爆了什么 → 匹配我的
+多数同类产品的情报是「按组件查」；yctzpj做的是「**最近 7 天爆了什么 → 匹配我的
 资产 → 排进任务**」：
 
 - NVD 全量/增量（实测库 42 万+）+ **CISA KEV 在野利用** + GitHub Advisory
@@ -543,7 +543,7 @@ flowchart LR
   凭据获取 → 横向移动 → 数据获取回传 → 收尾）+ 证据纪律。
 - **后渗透工具**：impacket / netexec / evil-winrm / chisel / ligolo-ng / proxychains /
   socat / linpeas / pspy / responder / sqlmap / hydra / hashcat / nuclei / ffuf …
-  92 项工具/协议库在「宿主环境」页统一体检与安装（可一键的自动装，仅手工的显示安装提示；特权助手 pojun-hostd 串行排队）。
+  92 项工具/协议库在「宿主环境」页统一体检与安装（可一键的自动装，仅手工的显示安装提示；特权助手 yctzpj-hostd 串行排队）。
 - **移动端与中间件**：APK 逆向（jadx/apktool/aapt/adb/frida/objection）、微信小程序
   解包、MQTT/AMQP/数据库/SOAP 等协议客户端库，覆盖 Web 之外的攻击面。
 
@@ -557,14 +557,14 @@ flowchart LR
 
 ```bash
 # 校验全部内置场景
-pojun-maint bench validate
+yctzpj-maint bench validate
 
 # 对某个真实任务按指定场景打分（只读 DB，不重跑 agent、不发网络请求）
-pojun-maint bench score --config /opt/pojun/config.json \
+yctzpj-maint bench score --config /opt/yctzpj/config.json \
   --scenario dvwa-sqli-xss --task 18 --out run-a.json
 
 # A/B 对比两次运行；出现回归时退出码非 0，可直接接 CI
-pojun-maint bench compare --a run-a.json --b run-b.json --markdown diff.md
+yctzpj-maint bench compare --a run-a.json --b run-b.json --markdown diff.md
 ```
 
 - `score` 使用只读数据库连接，不会修改任务数据；这是「评测不污染生产」的硬约束。
@@ -581,7 +581,7 @@ pojun-maint bench compare --a run-a.json --b run-b.json --markdown diff.md
 
 - 默认 no-op，不引入额外开销；设置 `OTEL_TRACES_EXPORTER=otlp` 或
   `OTEL_EXPORTER_OTLP_ENDPOINT` 后启用 OTLP/HTTP 导出；
-- span：`pojun.plan` / `pojun.worker` / `pojun.main_agent` / `execute_tool.<name>`；
+- span：`yctzpj.plan` / `yctzpj.worker` / `yctzpj.main_agent` / `execute_tool.<name>`；
 - 工具 span 带工具名、参数摘要、错误状态；可与现有 activity 日志对照排障。
 
 #### 11.4 价值看门狗
@@ -606,7 +606,7 @@ pojun-maint bench compare --a run-a.json --b run-b.json --markdown diff.md
 
 ## 特色能力深潜
 
-这一节专门讲「破军有什么是单点工具/普通 Agent 套壳没有的」。不是把功能名堆成清单，
+这一节专门讲「yctzpj有什么是单点工具/普通 Agent 套壳没有的」。不是把功能名堆成清单，
 而是按攻击面讲清楚：**输入是什么、平台做了什么、最后闭环到哪里**。
 
 ### 能力地图：同一套平台，不是同一个扫描器
@@ -627,7 +627,7 @@ pojun-maint bench compare --a run-a.json --b run-b.json --markdown diff.md
 | 可扩展性 | 24 Skill、10 MCP 预设、92 工具、5 Playbook、自定义 command/script/http/shell 工具 | 按任务装配 → 下一次运行生效 |
 | 质量与运营 | 目标闸门、证据分级、确定性回归、评测 harness、OTel、命令/日志审计 | 可验收、可复测、可排障 |
 
-> 大多数同类项目只覆盖其中 1–2 行，且停在「工具输出」；破军把每一行都接到
+> 大多数同类项目只覆盖其中 1–2 行，且停在「工具输出」；yctzpj把每一行都接到
 > 资产图、证据链、finding 与报告上。
 
 ### 13. 微信小程序渗透：包是入口，后端才是主战场
@@ -651,7 +651,7 @@ pojun-maint bench compare --a run-a.json --b run-b.json --markdown diff.md
 `V1MMWX` 解密也做在平台内：`PBKDF2-HMAC-SHA1(appid, "saltiest", 1000, 32)` 派生密钥，
 AES-256-CBC 解头部，尾部按 AppID 末位字符 XOR。**不执行包内任何代码**，只做解析与提取。
 
-> 很多工具「解包 exit 0」但实际上 WXML 绑定全丢、页面结构是占位符。破军不信退出码，
+> 很多工具「解包 exit 0」但实际上 WXML 绑定全丢、页面结构是占位符。yctzpj不信退出码，
 > 只信质量门禁和 `manifest.json` 的质量分。
 
 #### 13.2 `miniapp_audit`：一次调用出接口/密钥/云环境
@@ -702,7 +702,7 @@ AES-256-CBC 解头部，尾部按 AppID 末位字符 XOR。**不执行包内任�
 
 #### 13.5 为什么这是特色
 
-单看解包，市面上有 KillWxapkg/wedecode；单看抓包，有 Proxifier/mitmproxy。破军的差异是
+单看解包，市面上有 KillWxapkg/wedecode；单看抓包，有 Proxifier/mitmproxy。yctzpj的差异是
 **把「包 → 接口 → 资产 → 双身份验证 → 流量证据 → 回归 → 报告」做成同一条流水线**：
 
 - 解包产物自动进入任务目录与证据链，不靠人工搬文件；
@@ -767,7 +767,7 @@ SPA 站点最常见的高价值入口不是目录爆破，而是**前端 sourcem
 
 ### 16. 多攻击面：AI/LLM、云、AD、中间件、无线、合约
 
-破军不是「Web 扫描器 + 几个 shell 命令」，而是按攻击面加载对应方法论与工具：
+yctzpj不是「Web 扫描器 + 几个 shell 命令」，而是按攻击面加载对应方法论与工具：
 
 | 攻击面 | 平台能力 |
 |---|---|
@@ -780,12 +780,12 @@ SPA 站点最常见的高价值入口不是目录爆破，而是**前端 sourcem
 
 **中间件协议**是特别容易被通用扫描器漏掉的一块：近 30 天 NVD 的 CVSS≥9.0 漏洞里，
 Apache CXF、RabbitMQ、MQTT broker、MariaDB、GitLab、Splunk、F5、Fortinet 等协议型
-中间件占很大比例，而 nmap/nuclei 往往只给通用指纹。破军直接给 Agent 15 个协议客户端，
+中间件占很大比例，而 nmap/nuclei 往往只给通用指纹。yctzpj直接给 Agent 15 个协议客户端，
 让它能「跟中间件说话」：枚举队列、读集合、调管理 API、取设备配置，再由漏洞情报决定怎么打。
 
 ### 17. 出口基础设施：代理池、Clash、SSH 跳板、C2
 
-多数 Agent 只有一个「HTTP_PROXY」输入框。破军把出口做成可运营的基础设施：
+多数 Agent 只有一个「HTTP_PROXY」输入框。yctzpj把出口做成可运营的基础设施：
 
 - **代理池**：HTTP/HTTPS/SOCKS5 条目，权重、启用/停用、批量导入、导入即验活；
   轮询 / 按目标粘性 / 首次随机 / random 四种策略；后台健康检查 + 连败熔断 + 自动恢复；
@@ -836,7 +836,7 @@ Apache CXF、RabbitMQ、MQTT broker、MariaDB、GitLab、Splunk、F5、Fortinet 
   planner 的 `graph_overview`、coverage nudge、autopilot 续杯、Word/Markdown 报告四处同源；
 - **资产拦截规则**：按域名/IP/URL/CIDR 配置 allow/deny，先拦后许，任务级白名单。
 
-> 大多数扫描器的「资产列表」是结果页；破军的资产图是**规划输入 + 覆盖度量 + 报告章节**，
+> 大多数扫描器的「资产列表」是结果页；yctzpj的资产图是**规划输入 + 覆盖度量 + 报告章节**，
 > 三者用同一份数据。
 
 ### 20. 运营与协同：把「跑完」之后的活也接住
@@ -934,9 +934,9 @@ flowchart TB
 
 ### 架构优势：为什么是「单机 Go 单体」，而不是「Python 脚本 + LangChain + 一堆中间件」
 
-破军的架构选择不是为了「技术上更酷」，而是为了让自主渗透在真实环境里跑得住：
+yctzpj的架构选择不是为了「技术上更酷」，而是为了让自主渗透在真实环境里跑得住：
 
-| 维度 | 常见做法 | 破军的选择 |
+| 维度 | 常见做法 | yctzpj的选择 |
 |---|---|---|
 | 运行时 | Python 脚本 + 框架 + Node 前端 + Redis/Celery | **Go 单体后端** + Next.js 静态导出后 `go:embed` 内嵌；主服务一个二进制 |
 | 状态 | 进程内存 / 对话历史 | **PostgreSQL 唯一事实源**：任务、双图、意图、finding、证据、活动全部落库 |
@@ -971,7 +971,7 @@ flowchart TB
 
 ## 关键设计取舍与不变量
 
-这些是破军代码里真正「不允许被优化掉」的东西：
+这些是yctzpj代码里真正「不允许被优化掉」的东西：
 
 1. **宁可 timeout，也不假 done。** 未达成目标的任务不能落 `done`；报告必须如实
    呈现 `x/y 目标`。
@@ -1045,22 +1045,22 @@ curl -fsSL .../install.sh | sudo bash -s -- --mode=docker
 ```
 
 幂等：重复执行 = 原地升级；`config.json` / `jwt.key` / 数据 / 数据库不动。
-卸载：`systemctl disable --now pojun pojun-hostd && rm -rf /opt/pojun`。
+卸载：`systemctl disable --now yctzpj-hostd && rm -rf /opt/yctzpj`。
 
 ### 方式二：Docker Compose 直跑（ghcr 已发布镜像）
 
 已经会用 Docker 的话，不需要 install.sh：
 
 ```bash
-git clone --depth 1 https://github.com/chu0119/Pojun.git pojun && cd pojun
-cp .env.example .env      # 至少改 POSTGRES_PASSWORD；POJUN_TAG 可钉到具体版本（如 v0.4.121）
+git clone --depth 1 https://github.com/langkebo/yctzpj.git yctzpj && cd yctzpj
+cp .env.example .env      # 至少改 POSTGRES_PASSWORD；YCTZPJ_TAG 可钉到具体版本（如 v0.4.121）
 docker compose up -d      # → http://127.0.0.1:8787
 ```
 
 **Windows（Docker Desktop，WSL2 后端）**：
 
 ```powershell
-git clone --depth 1 https://github.com/chu0119/Pojun.git pojun; cd pojun
+git clone --depth 1 https://github.com/langkebo/yctzpj.git yctzpj; cd yctzpj
 copy .env.example .env    # 至少改 POSTGRES_PASSWORD
 docker compose -f docker-compose.yml -f docker-compose.windows.yml up -d
 # → http://127.0.0.1:8787
@@ -1072,11 +1072,11 @@ docker compose -f docker-compose.yml -f docker-compose.windows.yml up -d
 - **回连接收器**：容器内 direct 模式解析出的 LHOST 是容器网段 IP，外部目标连不到——
   在「监听器 / C2」页把出口形态设为 **manual**、地址填 Windows 宿主机的局域网 IP
   （`ipconfig` 查看），监听端口与映射端口 1:1 对应；Windows 防火墙放行对应端口；
-- 数据备份：`docker run --rm -v <项目名>_pojun-data:/data -v "%cd%:/backup" alpine tar czf /backup/pojun-data.tgz -C /data .`；
+- 数据备份：`docker run --rm -v <项目名>_yctzpj-data:/data -v "%cd%:/backup" alpine tar czf /backup/yctzpj-data.tgz -C /data .`；
 - 其余与 Linux 相同：镜像内置常用渗透工具链 / LibreOffice / Playwright，无需在
   Windows 宿主机安装任何工具链。建议 Docker Desktop 分配 ≥8G 内存。
 
-- 镜像 `ghcr.io/chu0119/pojun`，amd64/arm64 双架构，`POJUN_TAG` 默认 `latest`；
+- 镜像 `ghcr.io/langkebo/yctzpj`，amd64/arm64 双架构，`YCTZPJ_TAG` 默认 `latest`；
   渗透工具随镜像内置（与二进制 `--with-tools` 同一套）：nmap / masscan /
   sqlmap / hydra / whatweb / nikto / ffuf / john / impacket / socat /
   proxychains / nuclei / httpx / subfinder / naabu / dnsx / katana / tlsx /
@@ -1090,7 +1090,7 @@ docker compose -f docker-compose.yml -f docker-compose.windows.yml up -d
 ### 方式三：下载预编译包（Linux / macOS，amd64 与 arm64）
 
 到 [Releases](https://github.com/chu0119/Pojun/releases) 下载对应平台包
-`pojun-<版本>-<平台>-<架构>.zip`（附 SHA256SUMS），解压后：
+`yctzpj-<版本>-<平台>-<架构>.zip`（附 SHA256SUMS），解压后：
 
 ```bash
 cp config.example.json config.json   # 填好 database 连接
@@ -1110,7 +1110,7 @@ Homebrew + launchd，与 Linux 同款体验；下面的手动方式适合不想�
   Node ≥ 20（Playwright MCP）与 `uv`（FOFA MCP）按需安装；
 - 渗透工具链（nmap/sqlmap/nuclei 等）用 `brew install` 按需装，没有的工具
   「宿主环境」页会如实显示缺失——agent 会绕开缺失工具改用可用的；
-- 特权助手 `pojun-hostd` 与批量装工具是 Linux 体系，macOS 上不可用（影响：
+- 特权助手 `yctzpj-hostd` 与批量装工具是 Linux 体系，macOS 上不可用（影响：
   「一键装齐」按钮不可用，其余功能完整）；
 - `masscan`/`nmap -sS` 等特权扫描需要 root/sudo，与 Linux 同理。
 
@@ -1119,11 +1119,11 @@ Homebrew + launchd，与 Linux 同款体验；下面的手动方式适合不想�
 ```bash
 cd web && npm ci && npm run build:static && cd ..
 cp -r web/out server/webui/dist
-CGO_ENABLED=0 go build -tags embedui -o pojun ./cmd/pojun
-CGO_ENABLED=0 go build -o pojun-hostd ./cmd/pojun-hostd   # 可选：特权安装助手（Linux）
+CGO_ENABLED=0 go build -tags embedui -o yctzpj ./cmd/yctzpj
+CGO_ENABLED=0 go build -o yctzpj-hostd ./cmd/yctzpj-hostd   # 可选：特权安装助手（Linux）
 ./start.sh
 # 交叉编译其他平台示例（macOS Apple Silicon）：
-# CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -tags embedui -o pojun-darwin-arm64 ./cmd/pojun
+# CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -tags embedui -o yctzpj-darwin-arm64 ./cmd/yctzpj
 ```
 
 ### 公网部署
@@ -1141,11 +1141,11 @@ CGO_ENABLED=0 go build -o pojun-hostd ./cmd/pojun-hostd   # 可选：特权安�
 
 ## 配置速查
 
-**数据库**（`config.json` 或 `POJUN_PG_DSN`）：
+**数据库**（`config.json` 或 `YCTZPJ_PG_DSN`）：
 
 ```json
-{ "database": { "host": "127.0.0.1", "port": 5432, "user": "pojun",
-                "password": "…", "dbname": "pojun", "sslmode": "disable" } }
+{ "database": { "host": "127.0.0.1", "port": 5432, "user": "yctzpj",
+                "password": "…", "dbname": "yctzpj", "sslmode": "disable" } }
 ```
 
 **LLM**：环境变量 `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` 可兜底，UI「LLM 配置」页
@@ -1170,7 +1170,7 @@ CGO_ENABLED=0 go build -o pojun-hostd ./cmd/pojun-hostd   # 可选：特权安�
 
 ```bash
 # 默认 0 = 关闭；设置为 30 表示最多注入 30 个工具 schema，其余按需检索
-POJUN_TOOL_VISIBILITY_LIMIT=30 ./start.sh
+YCTZPJ_TOOL_VISIBILITY_LIMIT=30 ./start.sh
 ```
 
 **OpenTelemetry（可选）**：
@@ -1210,16 +1210,16 @@ server {
 - **安装器**：`install.sh` 默认 `127.0.0.1:8787`；`--listen=0.0.0.0:8787` 放开所有
   接口，`--listen=<局域网IP>:8787` 只绑该网卡，`--listen=:8787` 等价所有接口（会告警）。
 - **Docker**：仓库根的 `docker-compose.yml` 宿主侧默认 `127.0.0.1:8787:8787`；
-  局域网直连用 `POJUN_BIND_IP=0.0.0.0 docker compose up -d`（不推荐）。容器内始终
+  局域网直连用 `YCTZPJ_BIND_IP=0.0.0.0 docker compose up -d`（不推荐）。容器内始终
   监听 `0.0.0.0:8787`，宿主限制只由 compose 的绑定地址负责。
 - **安装器生成的 compose**（`install.sh --mode=docker`）：宿主地址在生成时已展开成
-  字面量（如 `127.0.0.1:8787:8787`），因此 `POJUN_BIND_IP` **对它不生效**。放开需
+  字面量（如 `127.0.0.1:8787:8787`），因此 `YCTZPJ_BIND_IP` **对它不生效**。放开需
   重跑 `install.sh --mode=docker --listen=0.0.0.0:<端口>`，或直接修改
-  `/opt/pojun/docker-compose.yml` 的 ports 后 `docker compose up -d`。
+  `/opt/yctzpj/docker-compose.yml` 的 ports 后 `docker compose up -d`。
 - **推荐**：公网只暴露 HTTPS 反向代理（上面的 nginx），后端继续绑回环。
 - **升级须知**：重跑 `install.sh` 会重写 systemd unit / launchd plist / 生成的
   compose 并重启服务，监听地址会回到 `127.0.0.1:8787`。保留旧的局域网直连必须
-  显式传 `--listen=0.0.0.0:<端口>`（仓库 compose 部署可用 `POJUN_BIND_IP=0.0.0.0`；
+  显式传 `--listen=0.0.0.0:<端口>`（仓库 compose 部署可用 `YCTZPJ_BIND_IP=0.0.0.0`；
   安装器生成的 compose 只认 `--listen`，见上一条）。
 - `docker-compose.bench.yml` 是测评镜像的有意例外：`network_mode: host` + 镜像
   CMD 的 `-addr :8787`，不受上述宿主发布限制。
@@ -1284,7 +1284,7 @@ HexStrike 工具桥（150+ 安全工具桥接）/ Context7 文档检索。
 
 ### 逐项对照
 
-| 维度 | 常见同类 | Pojun |
+| 维度 | 常见同类 | yctzpj |
 |---|---|---|
 | 完成判定 | LLM 自评「任务完成」即可收官 | 目标 + 验收标准 + `goal_met` 闸门，未全达成强制记未完成 |
 | 漏洞可信度 | 扫描器输出直接入库 | 机械验证凭据闸门 + L1-L4 证据分级 + 对抗式自检，critical/high 必须 L3+ |
@@ -1307,7 +1307,7 @@ HexStrike 工具桥（150+ 安全工具桥接）/ Context7 文档检索。
 | 交付 | Markdown | 公文级 Word（封面/目录/复测/流量证据/修复路线图）+ 一漏洞一 docx |
 | 部署 | 多服务 / K8s 依赖 | Go 单体 + PostgreSQL + 内嵌前端；单机可跑 |
 
-### 截至 v0.4.121，只有破军把它们放进同一条闭环
+### 截至 v0.4.121，只有yctzpj把它们放进同一条闭环
 
 这里说「只有」不是营销口号，而是指**组合能力**：单独看每一项都能找到相似实现，
 但同时满足「目标闸门 + 证据分级 + 确定性回归 + 上下文分层 + 范围硬约束 + 出口回执
@@ -1383,22 +1383,22 @@ go test ./...   # 连 PG 跑全量（CI 用 -p 1 串行防跨包死锁）
 cd web && npx tsc --noEmit && NEXT_EXPORT=1 npx next build
 ```
 
-- 后端：`go run ./cmd/pojun`（`-tags embedui` 内嵌前端）
+- 后端：`go run ./cmd/yctzpj`（`-tags embedui` 内嵌前端）
 - 前端：`cd web && npm run dev`（`/api` 反代热更新）
 - Mock 预览：`cd web && NEXT_PUBLIC_MOCK=1 npm run dev`
 
 评测：
 
 ```bash
-go run ./cmd/pojun-maint bench validate
-go run ./cmd/pojun-maint bench score --config config.json --scenario <id> --task <id>
-go run ./cmd/pojun-maint bench compare --a a.json --b b.json
+go run ./cmd/yctzpj-maint bench validate
+go run ./cmd/yctzpj-maint bench score --config config.json --scenario <id> --task <id>
+go run ./cmd/yctzpj-maint bench compare --a a.json --b b.json
 ```
 
 项目结构：
 
 ```
-cmd/            程序入口（pojun 主服务 / pojun-hostd 特权助手 / pojun-maint 维护工具）
+cmd/            程序入口（yctzpj 主服务 / yctzpj-hostd 特权助手 / yctzpj-maint 维护工具）
 agent/          多 Agent 层：planner / worker / mainagent / 领域工具（tools_*.go）
 db/             PostgreSQL 唯一存储：schema.sql（幂等迁移）+ 全部表 Store
 server/         HTTP 服务：路由 / 引擎调度 / Manager / 会话 / 报告 / 更新
@@ -1491,6 +1491,6 @@ docs/           设计文档 / 部署手册 / 能力对照
 
 <div align="center">
 
-**破军 · Pojun** — 找到防线的破口，并把破口证明给你看。
+**yctzpj · yctzpj** — 找到防线的破口，并把破口证明给你看。
 
 </div>
