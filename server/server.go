@@ -2071,6 +2071,27 @@ func (s *Server) getTask(w http.ResponseWriter, r *http.Request) {
 	dto := taskDTO(t, s.resolvedTaskStatus(t))
 	archiveBlockers, _ := s.m.PG().TaskArchiveBlockers()
 	applyTaskArchiveBlocker(&dto, archiveBlockers)
+	// 详情接口的聚合字段（token / 最后活动 / 目标 / 漏洞 / 在跑意图）此前一个都没填，
+	// 于是详情页永远是"目标 0/0、token 0"，与列表页对不上。一次 fill 全。
+	if metrics, err := s.m.PG().TaskListMetricsAll(); err == nil {
+		if metric, ok := metrics[t.ExpID]; ok {
+			dto.Tokens = tokenTotalDTO(metric.Tokens)
+			if metric.LastActivity > dto.LastActivity {
+				dto.LastActivity = metric.LastActivity
+			}
+			dto.GoalsTotal = metric.Goals.Total
+			dto.GoalsMet = metric.Goals.Met
+			dto.InFlight = metric.RunningIntents
+			dto.Findings = FindingSeverityDTO{
+				Critical: metric.Findings.Critical,
+				High:     metric.Findings.High,
+				Medium:   metric.Findings.Medium,
+				Low:      metric.Findings.Low,
+			}
+		}
+	} else {
+		log.Printf("[task] 详情读取聚合指标失败 task=%s: %v", t.ID, err)
+	}
 	writeJSON(w, 200, dto)
 }
 
