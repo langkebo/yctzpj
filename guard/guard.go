@@ -9,8 +9,8 @@ package guard
 
 import (
 	"context"
-	"fmt"
 	"encoding/json"
+	"fmt"
 	"regexp"
 	"strings"
 	"sync"

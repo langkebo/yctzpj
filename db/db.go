@@ -382,6 +382,7 @@ ON CONFLICT DO NOTHING`, r.kind, r.pattern, r.note); err != nil {
 	}
 	return d.SetSetting("asset_intercept_default_rules_v1", "done")
 }
+
 // migrateAssetInterceptSuffixKind 把内建 gov/edu 规则从「子串匹配」升级成
 // 「后缀匹配」，并把 kind 的 CHECK 放开到允许 suffix_domain。
 //
@@ -444,7 +445,6 @@ ALTER TABLE ` + table + ` ADD CONSTRAINT ` + table + `_kind_check CHECK (kind IN
 	}
 	return d.SetSetting("asset_intercept_suffix_kind_v1", "done")
 }
-
 
 // builtinSkillVisibility maps a shipped skill's directory name → the built-in
 // agent keys that should see it by default. The skill FILES themselves live on the
