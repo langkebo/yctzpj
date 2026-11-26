@@ -27,6 +27,7 @@ import (
 	"github.com/chu0119/pojun/agent"
 	"github.com/chu0119/pojun/db"
 	"github.com/chu0119/pojun/egress"
+	"github.com/chu0119/pojun/guard"
 	"github.com/chu0119/pojun/hostd"
 	"github.com/chu0119/pojun/intercept"
 	"github.com/chu0119/pojun/listener"
@@ -301,6 +302,10 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 		agent.SetCweSkillIndex(BuildCweSkillIndex(s.skillDir)) // CWE→方法论 skill 联动（漏洞情报工具输出 related_skills）
 		domainReg := buildDomainReg(m.Assets())
 		wireTools(m.pg, domainReg) // 内置工具表：按 agent 过滤 + 覆盖描述/schema + 注入默认值
+		// 对话绑了工作区任务时，域工具必须换成任务级实例（否则 record_fact/job_* 不可用）
+		taskDomainRegFor = s.taskDomainReg
+		// 对话的授权域白名单（N5）：由 guard 在 PreToolUse 里对出网 host 做校验
+		guard.ScopeResolver = s.convScopeFor
 		seedPrompts(m.pg)          // 内置 agent 默认提示词正文播种进 agent_prompts(仅空时)
 		s.seedOrchestrationTools() // P2 跨任务编排工具 seed 进 tools 表(可按 agent 绑定)
 		if err := s.seedFindingRetester(); err != nil {

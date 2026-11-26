@@ -563,6 +563,20 @@ func (s *Server) runConversationTurn(ctx context.Context, cancel context.CancelC
 	// The overlay follows the conversation's effective profile: agent binding →
 	// conversation pin → global (only when the profile opted into inheritance).
 	ctx = agent.WithProfilePrompt(ctx, s.profilePromptForChat(c))
+	// 工作区任务 + 授权域：没有任务上下文，记录事实/起后台作业/存证据全都不可用；
+	// 没有 scope，agent 会顺着页面里的第三方链接扫出去（实测已发生）。
+	s.ensureConvWorkspace(c)
+	if len(c.ScopeHosts) == 0 {
+		if hosts := convScopeHosts(msg); len(hosts) > 0 {
+			if err := s.m.pg.SetConversationScope(c.ID, hosts); err != nil {
+				log.Printf("[conv %d] 写 scope 失败: %v", c.ID, err)
+			} else {
+				c.ScopeHosts = hosts
+				log.Printf("[conv %d] 授权域: %v", c.ID, hosts)
+			}
+		}
+	}
+	ca.SetTaskResolver(s.convTaskResolver)
 	if _, err := ca.Chat(ctx, c.AgentKey, sessionID, msg, maxTurns, maxDuration, webSearch, emit); err != nil {
 		finishReason = err.Error()
 		if ctx.Err() == nil {

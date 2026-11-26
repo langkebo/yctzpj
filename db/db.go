@@ -345,6 +345,12 @@ ON CONFLICT (name) DO NOTHING`,
 	if err := d.migrateAssetInterceptSuffixKind(); err != nil {
 		return fmt.Errorf("migrate asset intercept suffix kind: %w", err)
 	}
+	if err := d.MigrateConvScope(); err != nil {
+		return fmt.Errorf("migrate conversation scope: %w", err)
+	}
+	if err := d.MigrateConvTask(); err != nil {
+		return fmt.Errorf("migrate conversation task: %w", err)
+	}
 	return nil
 }
 

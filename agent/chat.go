@@ -35,6 +35,9 @@ type ChatAgent struct {
 	nonStreamingFn func() bool  // resolver: use non-streaming (Complete) path? (nil = streaming)
 	noaEnabledFn   func() bool  // resolver: use experimental noa compaction? (nil = off)
 	maxTokensFn    func() int   // resolver: per-reply output cap (nil/0 = send no cap)
+	// taskFor 把「会话」解析成「工作区任务 + 探索」，让对话里的域工具拿到任务上下文。
+	// nil = 纯助理模式（TaskID=0，依赖任务的域工具会拒绝执行）。
+	taskFor func(sessionID string) (taskID, expID int64)
 }
 
 func NewChatAgent(prov llm.Provider, model, workDir string, tx *transcript.Store, window int) *ChatAgent {
@@ -73,6 +76,12 @@ func (c *ChatAgent) SetWebSearch(o WebSearchOpts) { c.webSearch = o }
 // SetGuard attaches a guard (with user-configured intercept rules) to this chat
 // agent. Must be called before Chat; safe to call multiple times.
 func (c *ChatAgent) SetGuard(g *guard.Guard) { c.guard = g }
+
+// SetTaskResolver 注入「会话 → 工作区任务」解析器（nil = 纯助理模式）。
+// agent 包只负责把解析结果塞进 RunInfo，任务怎么建是 server 的事。
+func (c *ChatAgent) SetTaskResolver(fn func(sessionID string) (taskID, expID int64)) {
+	c.taskFor = fn
+}
 
 // chatWorkDirSpec returns a working-directory notice appended to every chat
 // agent's system prompt. Mirrors artifactSpec but without pentest-specific
@@ -128,7 +137,14 @@ func (c *ChatAgent) Chat(ctx context.Context, agentKey, sessionID, message strin
 	// visible skills/MCP and lets the DB tools table filter/override. DefaultTools
 	// have no tools-table rows, so they always pass through.
 	base := actool.DefaultTools()
-	ctx = WithRunInfo(ctx, RunInfo{SessionID: sessionID, Kind: KindChat})
+	// 会话可能绑了工作区任务：把 TaskID/ExplorationID 灌进 RunInfo，这样
+	// record_fact / job_start / save_evidence 这些依赖任务上下文的工具才可用，
+	// 产出也才会落到资产库/知识图谱（此前对话扫完，库里一条不剩）。
+	ri := RunInfo{SessionID: sessionID, Kind: KindChat}
+	if c.taskFor != nil {
+		ri.TaskID, ri.ExplorationID = c.taskFor(sessionID)
+	}
+	ctx = WithRunInfo(ctx, ri)
 	tools, def, cleanup := AugmentTools(ctx, agentKey, base)
 	defer cleanup()
 

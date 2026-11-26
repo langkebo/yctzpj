@@ -9,6 +9,7 @@ package guard
 
 import (
 	"context"
+	"fmt"
 	"encoding/json"
 	"regexp"
 	"strings"
@@ -70,6 +71,13 @@ func newGuard(ic *intercept.Interceptor) *Guard {
 	return g
 }
 
+// ScopeResolver 由 server 注入：按运行上下文返回本会话的授权域白名单。
+//
+// 为什么放在 guard：对话模式的 agent 会顺着页面里的第三方链接直接 curl 出去
+// （实测越界到 credit.pds.gov.cn）。授权渗透里这是硬伤——不是"多扫了几条路径"，
+// 是对第三方系统的未授权访问。egress.HitsForTool 已能抽 host，这里只做白名单比对。
+var ScopeResolver func(ctx context.Context) []string
+
 // Hooks returns the hook registry to attach to an agent session.
 func (g *Guard) Hooks() *hook.Registry { return g.reg }
 
@@ -123,6 +131,11 @@ func (g *Guard) preToolUse(ctx context.Context, ev hook.Event) hook.Result {
 	res := g.applyIntercept(ctx, ev)
 	if res.Decision == "block" {
 		return res
+	}
+	// 授权域白名单：对话绑了 scope 时，任何指向白名单外 host 的出网请求直接挡。
+	// 放在节流之前 —— 越界请求根本不该发出去，也就不该占额度。
+	if sc := g.checkScope(ctx, ev); sc.Decision == "block" {
+		return sc
 	}
 	// 出口节流：按 host 的令牌桶把这次调用推迟到额度允许的时刻，冷却中的 host
 	// 直接挡住并说明原因。放在拦截规则之后 —— 被规则拦下的调用根本不会发出请求，
@@ -351,4 +364,42 @@ func (g *Guard) Audit() []AuditEntry {
 	out := make([]AuditEntry, len(g.audit))
 	copy(out, g.audit)
 	return out
+}
+
+// checkScope 校验本次调用要访问的 host 是否都在授权域白名单内。
+// 白名单为空 = 不限制（任务模式走 task_scope，另一套机制）。
+func (g *Guard) checkScope(ctx context.Context, ev hook.Event) hook.Result {
+	if ScopeResolver == nil {
+		return hook.Result{}
+	}
+	allow := ScopeResolver(ctx)
+	if len(allow) == 0 {
+		return hook.Result{}
+	}
+	for _, h := range egress.HitsForTool(ev.ToolName, ev.Input) {
+		if hostAllowed(h.Host, allow) {
+			continue
+		}
+		return g.block(ev.ToolName, fmt.Sprintf(
+			"【授权范围拦截】本次调用要访问 %s，不在本会话的授权域内（允许：%s）。\n"+
+				"这不是目标在拦你，是本平台按授权范围挡住越界请求——扫描第三方系统属于未授权访问。\n"+
+				"请回到授权域继续；确需扩大范围，先让用户把该域加进会话 scope。",
+			h.Host, strings.Join(allow, "、")), "")
+	}
+	return hook.Result{}
+}
+
+// hostAllowed 判断 host 是否命中白名单：等于某条，或是它的子域。
+func hostAllowed(host string, allow []string) bool {
+	h := strings.ToLower(strings.TrimSuffix(host, "."))
+	for _, a := range allow {
+		a = strings.ToLower(strings.TrimSuffix(strings.TrimSpace(a), "."))
+		if a == "" {
+			continue
+		}
+		if h == a || strings.HasSuffix(h, "."+a) {
+			return true
+		}
+	}
+	return false
 }

@@ -309,6 +309,15 @@ func seedPrompts(pg *db.DB) {
 // tool-assembly time each built-in tool is filtered by its agent binding / enabled
 // flag and, if kept, wrapped so the model sees the DB-overridden description/schema
 // and缺省入参 get injected. MCP/skill/host tools have no row and pass through.
+// taskDomainRegFor 由 server 注入：给 task_id 返回**任务级**域工具注册表
+// （ToolSet 绑真实 ExplorationStore 与 tasks/<id> 工作目录）。
+//
+// 为什么需要：ToolResolve 注入域工具时默认用 server 级 ToolSet（ts=nil、runDir=""），
+// 那是「无任务」实例——record_fact 报「需要任务上下文」、job_* 没有作业目录、
+// save_evidence 没有附件存储。对话一旦绑了工作区任务（conversations.task_id），
+// 就应该换成任务级实例，工具才真的能用。
+var taskDomainRegFor func(taskID int64) map[string]actool.CoreTool
+
 func wireTools(pg *db.DB, domainReg map[string]actool.CoreTool) {
 	agent.FindingTrafficBindingEnabled = func() bool { return pg.GetBool(settingAgentTrafficBinding, false) }
 	// 证据附件列表（v0.4.9）：agent 的 list_artifacts 工具读取本任务已登记附件。
@@ -458,7 +467,13 @@ func wireTools(pg *db.DB, domainReg map[string]actool.CoreTool) {
 		// and therefore never includes ToolSet-backed domain tools. Per-task instances
 		// in the base always win: inList is built from the original incoming list so a
 		// worker's own upsert_asset is never shadowed by the server-level registry copy.
-		if len(domainReg) > 0 {
+		reg := domainReg
+		if runInfo.TaskID > 0 && taskDomainRegFor != nil {
+			if scoped := taskDomainRegFor(runInfo.TaskID); len(scoped) > 0 {
+				reg = scoped
+			}
+		}
+		if len(reg) > 0 {
 			inList := make(map[string]bool, len(tools))
 			for _, t := range tools {
 				inList[t.Name()] = true
@@ -467,7 +482,7 @@ func wireTools(pg *db.DB, domainReg map[string]actool.CoreTool) {
 				if row.Kind == "shell" || !row.Enabled || !contains(row.Agents, agentKey) || inList[row.Key] {
 					continue
 				}
-				inst, ok := domainReg[row.Key]
+				inst, ok := reg[row.Key]
 				if !ok {
 					continue // not a domain tool; custom/host tools are injected via hostTools()
 				}

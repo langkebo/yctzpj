@@ -1,6 +1,7 @@
 package db
 
 import (
+	"encoding/json"
 	"database/sql"
 	"time"
 )
@@ -58,6 +59,12 @@ type Conversation struct {
 	PinnedAt     *time.Time `json:"pinned_at,omitempty"`
 	CreatedAt    time.Time  `json:"created_at"`
 	UpdatedAt    time.Time  `json:"updated_at"`
+	// TaskID 是本对话绑定的「工作区任务」：对话里的域工具（record_fact / job_* /
+	// save_evidence）都需要任务上下文，纯助理模式的 TaskID=0 会让它们判定不可用。
+	TaskID int64 `json:"task_id,omitempty"`
+	// ScopeHosts 是本对话的授权域白名单。非空时 guard 会挡下对其它 host 的出网
+	// 请求——对话模式此前没有边界，agent 会顺着页面里的第三方链接扫出去。
+	ScopeHosts []string `json:"scope_hosts,omitempty"`
 }
 
 // ConversationPatch updates only the fields whose pointers are non-nil.
@@ -66,12 +73,17 @@ type ConversationPatch struct {
 	Pinned *bool
 }
 
-const convCols = `id, agent_key, title, llm_profile_id, pinned_at, created_at, updated_at`
+const convCols = `id, agent_key, title, llm_profile_id, pinned_at, created_at, updated_at, COALESCE(task_id,0), COALESCE(scope_hosts, '[]'::jsonb)`
 
 func scanConv(row interface{ Scan(...any) error }) (Conversation, error) {
 	var c Conversation
 	var pinnedAt sql.NullTime
-	err := row.Scan(&c.ID, &c.AgentKey, &c.Title, &c.LLMProfileID, &pinnedAt, &c.CreatedAt, &c.UpdatedAt)
+	var scopeRaw []byte
+	err := row.Scan(&c.ID, &c.AgentKey, &c.Title, &c.LLMProfileID, &pinnedAt, &c.CreatedAt, &c.UpdatedAt,
+		&c.TaskID, &scopeRaw)
+	if len(scopeRaw) > 0 {
+		_ = json.Unmarshal(scopeRaw, &c.ScopeHosts)
+	}
 	if pinnedAt.Valid {
 		c.Pinned = true
 		c.PinnedAt = &pinnedAt.Time
@@ -324,4 +336,24 @@ func (d *DB) ConvActivityDetail(convID, id int64) (string, error) {
 		return "", nil
 	}
 	return s.String, err
+}
+
+// SetConversationTask 绑定本对话的工作区任务（0 = 解绑）。
+func (d *DB) SetConversationTask(id, taskID int64) error {
+	_, err := d.Exec(`UPDATE conversations SET task_id=$2, updated_at=now() WHERE id=$1`, id, taskID)
+	return err
+}
+
+// SetConversationScope 写入授权域白名单（空数组 = 不限制）。
+func (d *DB) SetConversationScope(id int64, hosts []string) error {
+	if hosts == nil {
+		hosts = []string{}
+	}
+	raw, err := json.Marshal(hosts)
+	if err != nil {
+		return err
+	}
+	_, err = d.Exec(`UPDATE conversations SET scope_hosts=$2::jsonb, updated_at=now() WHERE id=$1`,
+		id, string(raw))
+	return err
 }
