@@ -494,7 +494,15 @@ func RecordFindingTx(ctx context.Context, tx *sql.Tx, in RecordFindingInput, pre
 			out, err := mergeReportIntoTargetTx(ctx, tx, targetID, in, prepared, keys)
 			if err != nil {
 				return nil, err
+				// 强键没命中：再看「同类别 + 同资产/同攻击面 + 名称相似」的保守合并（跨任务不做）。
+		if softID, serr := findSoftMergeTargetTx(tx, in, keys); serr == nil && softID > 0 {
+			out, err := mergeReportIntoTargetTx(ctx, tx, softID, in, prepared, keys)
+			if err != nil {
+				return nil, err
 			}
+			return out, nil
+		}
+	}
 			return out, nil
 		}
 	}
